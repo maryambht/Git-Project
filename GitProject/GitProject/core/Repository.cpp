@@ -2,7 +2,7 @@
 
 Repository::Repository() {
     head = "";
-    bool headDetached = false;
+    headDetached = false;
     merging = false;
 }
 

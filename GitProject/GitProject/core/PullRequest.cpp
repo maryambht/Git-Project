@@ -40,6 +40,6 @@ bool PullRequest::isOpen() {
 
 void PullRequest::setStatus(string newStatus) {
     if (newStatus != "OPEN" && newStatus != "REJECTED" && newStatus != "MERGED")
-        //throw RepositoryException("invalid request status: " + newStatus);
+        throw VcsException("invalid request status: " + newStatus);
     status = newStatus;
 }

@@ -149,6 +149,8 @@
     <ClCompile Include="core\StagedFile.cpp" />
     <ClCompile Include="core\StagingArea.cpp" />
     <ClCompile Include="GitProject.cpp" />
+    <ClCompile Include="service\BranchService.cpp" />
+    <ClCompile Include="service\RepositoryService.cpp" />
     <ClCompile Include="storage\FileManager.cpp" />
   </ItemGroup>
   <ItemGroup>
@@ -173,7 +175,11 @@
     <ClInclude Include="dataStructers\MyLinkedList.h" />
     <ClInclude Include="dataStructers\MyPriorityQueue.h" />
     <ClInclude Include="exception\VcsException.h" />
+    <ClInclude Include="service\BranchService.h" />
+    <ClInclude Include="service\RepositoryService.h" />
     <ClInclude Include="storage\FileManager.h" />
+    <ClInclude Include="storage\IRepositoryStorage.h" />
+    <ClInclude Include="storage\RepositoryStorage.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
