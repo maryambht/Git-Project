@@ -104,6 +104,7 @@
       <ConformanceMode>true</ConformanceMode>
       <BrowseInformation>true</BrowseInformation>
       <AdditionalIncludeDirectories>C:\Program Files\OpenSSL Library\openssl-4.1\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <LanguageStandard>stdcpp17</LanguageStandard>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
@@ -124,6 +125,7 @@
       <PreprocessorDefinitions>NDEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <AdditionalIncludeDirectories>C:\Program Files\OpenSSL Library\openssl-4.1\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <LanguageStandard>stdcpp17</LanguageStandard>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
@@ -147,6 +149,7 @@
     <ClCompile Include="core\StagedFile.cpp" />
     <ClCompile Include="core\StagingArea.cpp" />
     <ClCompile Include="GitProject.cpp" />
+    <ClCompile Include="storage\FileManager.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="algorithms\DiffEngine.h" />
@@ -170,6 +173,7 @@
     <ClInclude Include="dataStructers\MyLinkedList.h" />
     <ClInclude Include="dataStructers\MyPriorityQueue.h" />
     <ClInclude Include="exception\VcsException.h" />
+    <ClInclude Include="storage\FileManager.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
