@@ -149,9 +149,6 @@
     <ClInclude Include="service\RepositoryService.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="storage\IRepositoryStorage.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
     <ClInclude Include="service\WorkspaceService.h">
       <Filter>Header Files</Filter>
     </ClInclude>

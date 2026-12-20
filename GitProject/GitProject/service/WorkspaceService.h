@@ -4,7 +4,7 @@
 #include <string>
 #include "../core/Repository.h"
 #include "../datastructers/MyArrayList.h"
-#include "../storage/IRepositoryStorage.h"
+#include "../storage/RepositoryStorage.h"
 using namespace std;
 
 struct StatusReport {
@@ -23,7 +23,7 @@ struct StatusReport {
 class WorkspaceService {
 private:
     Repository& repo;
-    IRepositoryStorage& storage;
+    RepositoryStorage& storage;
 
     Commit* headCommit();
     TrackedFile* findInHead(const string& path);
@@ -31,7 +31,7 @@ private:
     void writeCommitFiles(const string& commitId, Commit* commit);
 
 public:
-    WorkspaceService(Repository& repo, IRepositoryStorage& storage);
+    WorkspaceService(Repository& repo, RepositoryStorage& storage);
 
     void checkRepositoryExists();
 

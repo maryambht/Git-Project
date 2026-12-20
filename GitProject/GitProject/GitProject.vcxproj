@@ -180,7 +180,6 @@
     <ClInclude Include="service\RepositoryService.h" />
     <ClInclude Include="service\WorkspaceService.h" />
     <ClInclude Include="storage\FileManager.h" />
-    <ClInclude Include="storage\IRepositoryStorage.h" />
     <ClInclude Include="storage\RepositoryStorage.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />

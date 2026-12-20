@@ -1,6 +1,6 @@
 #include "RepositoryService.h"
 
-RepositoryService::RepositoryService(Repository& repository, IRepositoryStorage& repostorage): repository(repository), repostorage(repostorage) {}
+RepositoryService::RepositoryService(Repository& repository,RepositoryStorage& repostorage): repository(repository), repostorage(repostorage) {}
 
 bool RepositoryService::init() {
     if (repostorage.repositoryExists())

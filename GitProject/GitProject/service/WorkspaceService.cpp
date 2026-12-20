@@ -3,7 +3,7 @@
 #include "../algorithms/Hasher.h"
 #include "../datastructers/MyHashMap.h"
 
-WorkspaceService::WorkspaceService(Repository& repo, IRepositoryStorage& storage)
+WorkspaceService::WorkspaceService(Repository& repo, RepositoryStorage& storage)
     : repo(repo), storage(storage) {
 }
 
