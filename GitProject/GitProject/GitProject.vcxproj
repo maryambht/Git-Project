@@ -133,7 +133,7 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <ClCompile Include="algorithms\DiffEngine .cpp" />
+    <ClCompile Include="algorithms\DiffEngine.cpp" />
     <ClCompile Include="algorithms\Hasher.cpp" />
     <ClCompile Include="core\ChangeType.cpp" />
     <ClCompile Include="core\Commit.cpp" />
@@ -149,7 +149,7 @@
     <ClCompile Include="GitProject.cpp" />
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="algorithms\DiffEngine .h" />
+    <ClInclude Include="algorithms\DiffEngine.h" />
     <ClInclude Include="algorithms\Hasher.h" />
     <ClInclude Include="core\ChangeType.h" />
     <ClInclude Include="core\Commit.h" />
