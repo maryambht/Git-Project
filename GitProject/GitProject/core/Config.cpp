@@ -29,3 +29,4 @@ bool Config::isRegistered() const {
 bool Config::hasRemote() const {
     return !remotePath.empty();
 }
+

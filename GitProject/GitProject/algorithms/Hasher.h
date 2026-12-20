@@ -9,13 +9,14 @@ using namespace std;
 
 class Hasher {
 private:
-    string addHeader(string type, string content);
-    string calculateSHA1(string data);
+    static string addHeader(string type, string content);
+    static string calculateSHA1(string data);
 
 public:
-    string hashBlob(string content);
-    bool isContentChanged(string content, string previousHash);
-    string hashCommit(string parentHash, MyArrayList<TrackedFile>& files, string author, long long timestamp, string message);
+    static string hashBlob(string content);
+    static bool isContentChanged(string content, string previousHash);
+    static string hashCommit(string parentHash, MyArrayList<TrackedFile>& files,
+        string author, long long timestamp, string message);
 };
 
 #endif

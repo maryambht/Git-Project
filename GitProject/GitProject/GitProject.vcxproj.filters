@@ -69,6 +69,9 @@
     <ClCompile Include="service\RepositoryService.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="service\WorkspaceService.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="dataStructers\AVLTree.h">
@@ -147,6 +150,9 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="storage\IRepositoryStorage.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="service\WorkspaceService.h">
       <Filter>Header Files</Filter>
     </ClInclude>
   </ItemGroup>

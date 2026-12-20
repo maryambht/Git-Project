@@ -151,6 +151,7 @@
     <ClCompile Include="GitProject.cpp" />
     <ClCompile Include="service\BranchService.cpp" />
     <ClCompile Include="service\RepositoryService.cpp" />
+    <ClCompile Include="service\WorkspaceService.cpp" />
     <ClCompile Include="storage\FileManager.cpp" />
   </ItemGroup>
   <ItemGroup>
@@ -177,6 +178,7 @@
     <ClInclude Include="exception\VcsException.h" />
     <ClInclude Include="service\BranchService.h" />
     <ClInclude Include="service\RepositoryService.h" />
+    <ClInclude Include="service\WorkspaceService.h" />
     <ClInclude Include="storage\FileManager.h" />
     <ClInclude Include="storage\IRepositoryStorage.h" />
     <ClInclude Include="storage\RepositoryStorage.h" />

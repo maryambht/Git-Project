@@ -14,7 +14,6 @@ private:
     string fileHash;
 
 public:
-public:
     StagedFile();
     StagedFile(const string& relativePath, ChangeType changeType, const string& fileHash);
 
@@ -25,6 +24,7 @@ public:
     bool isAdded() const;
     bool isModified() const;
     bool isDeleted() const;
+    void getAll(MyArrayList<string>& keys, MyArrayList<StagedFile>& values);
 };
 
 #endif

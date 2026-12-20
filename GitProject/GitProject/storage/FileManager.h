@@ -17,6 +17,7 @@ public:
     void listFiles(string directory, string ignoredDirectory, MyArrayList<string>& relativePaths);
     void createDirectory(string path);
     void deleteDirectory(string path);
+    void listWorkingFiles(MyArrayList<string>& paths);
 
     
 };

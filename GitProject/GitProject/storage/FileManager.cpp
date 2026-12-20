@@ -141,3 +141,22 @@ void FileManager::listFiles(
         throw VcsException("Cannot list files: " + directory);
     }
 }
+
+
+void FileManager::listWorkingFiles(MyArrayList<string>& paths) {
+    fs::path root = fs::current_path();
+
+    for (fs::recursive_directory_iterator it(root), end; it != end; ++it) {
+        fs::path relative = fs::relative(it->path(), root);
+
+        
+        if (relative.begin()->string() == ".mygit") {
+            if (it->is_directory())
+                it.disable_recursion_pending();
+            continue;
+        }
+
+        if (it->is_regular_file())
+            paths.add(relative.generic_string());  
+    }
+}
