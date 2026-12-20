@@ -2,7 +2,7 @@
 
 Repository::Repository() {
     head = "";
-    isHeadDetached = false;
+    bool headDetached = false;
     merging = false;
 }
 
@@ -39,7 +39,7 @@ bool Repository::hasCommits() {
 }
 
 bool Repository::isHeadDetached() {
-    return isHeadDetached;
+    return headDetached;
 }
 
 bool Repository::isMerging() {
@@ -51,7 +51,7 @@ string Repository::getHead() {
 }
 
 string Repository::getCurrentBranchName() {
-    if (isHeadDetached) {
+    if (headDetached) {
         return "";
     }
 
@@ -59,27 +59,27 @@ string Repository::getCurrentBranchName() {
 }
 
 string Repository::getCurrentCommitId() {
-    if (isHeadDetached) {
+    if (headDetached) {
         return head;
     }
 
-    return refTable.getBranchLastCommit(head);
+    return refTable.getBranchCommitId(head);
 }
 
 void Repository::setHeadBranch(string branchName) {
     head = branchName;
-    isHeadDetached = false;
+    headDetached = false;
 }
 
 void Repository::setHeadDetached(string commitId) {
     head = commitId;
-    isHeadDetached = true;
+    headDetached = true;
 }
 
 void Repository::registerCommit(Commit commit, string branchName) {
     commits.insert(commit.getCommitHash(), commit);
     branchTree.addCommit(branchName, commit.getCommitHash()); 
-    refTable.updateBranchLastCommit(branchName, commit.getCommitHash());
+    refTable.setBranchCommitId(branchName, commit.getCommitHash());
 }
 
 void Repository::startMerge(MergeState state) {

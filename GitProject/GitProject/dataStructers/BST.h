@@ -15,9 +15,7 @@ public:
     BSTNode* left;
     BSTNode* right;
 
-    BSTNode(string k, T v) {
-        key = k;
-        value = v;
+    BSTNode(string k, T v) : key(k), value(v) {
         left = NULL;
         right = NULL;
     }

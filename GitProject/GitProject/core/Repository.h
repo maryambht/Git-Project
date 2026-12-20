@@ -29,7 +29,7 @@ private:
     MyArrayList<PullRequest> pullRequests;
 
     string head;
-    bool isHeadDetached;
+    bool headDetached;
     bool merging;
 
     Repository(const Repository&) = delete;

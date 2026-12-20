@@ -103,10 +103,13 @@
       <PreprocessorDefinitions>_DEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <BrowseInformation>true</BrowseInformation>
+      <AdditionalIncludeDirectories>C:\Program Files\OpenSSL Library\openssl-4.1\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
+      <AdditionalLibraryDirectories>C:\Program Files\OpenSSL Library\openssl-4.1\lib;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalDependencies>libcrypto.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
     <Bscmake>
       <PreserveSbr>true</PreserveSbr>
@@ -120,13 +123,18 @@
       <SDLCheck>true</SDLCheck>
       <PreprocessorDefinitions>NDEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
+      <AdditionalIncludeDirectories>C:\Program Files\OpenSSL Library\openssl-4.1\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
+      <AdditionalLibraryDirectories>C:\Program Files\OpenSSL Library\openssl-4.1\lib;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalDependencies>libcrypto.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="algorithms\DiffEngine .cpp" />
+    <ClCompile Include="algorithms\Hasher.cpp" />
     <ClCompile Include="core\ChangeType.cpp" />
     <ClCompile Include="core\Commit.cpp" />
     <ClCompile Include="core\Config.cpp" />
@@ -135,11 +143,14 @@
     <ClCompile Include="core\PullRequest.cpp" />
     <ClCompile Include="core\Repository.cpp" />
     <ClCompile Include="core\RefTable.cpp" />
+    <ClCompile Include="core\TrackedFile.cpp" />
     <ClCompile Include="core\StagedFile.cpp" />
     <ClCompile Include="core\StagingArea.cpp" />
     <ClCompile Include="GitProject.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="algorithms\DiffEngine .h" />
+    <ClInclude Include="algorithms\Hasher.h" />
     <ClInclude Include="core\ChangeType.h" />
     <ClInclude Include="core\Commit.h" />
     <ClInclude Include="core\Config.h" />
@@ -150,6 +161,7 @@
     <ClInclude Include="core\Repository.h" />
     <ClInclude Include="core\StagedFile.h" />
     <ClInclude Include="core\StagingArea.h" />
+    <ClInclude Include="core\TrackedFile.h" />
     <ClInclude Include="dataStructers\AVLTree.h" />
     <ClInclude Include="dataStructers\BranchTree.h" />
     <ClInclude Include="dataStructers\BST.h" />
