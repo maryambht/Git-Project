@@ -119,5 +119,8 @@ public:
         mergeSort(temp, 0, arraySize - 1);
         delete[] temp;
     }
+    void clear() {
+        arraySize = 0;
+    }
 };
 #endif

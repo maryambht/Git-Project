@@ -78,6 +78,9 @@
     <ClCompile Include="service\CommitService.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="service\HistoryService.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="dataStructers\AVLTree.h">
@@ -162,6 +165,9 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="service\CommitService.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="service\HistoryService.h">
       <Filter>Header Files</Filter>
     </ClInclude>
   </ItemGroup>
