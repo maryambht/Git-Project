@@ -153,6 +153,7 @@
     <ClCompile Include="service\CommitService.cpp" />
     <ClCompile Include="service\HistoryService.cpp" />
     <ClCompile Include="service\MergeService.cpp" />
+    <ClCompile Include="service\RemoteService.cpp" />
     <ClCompile Include="service\RepositoryService.cpp" />
     <ClCompile Include="service\WorkspaceService.cpp" />
     <ClCompile Include="storage\FileManager.cpp" />
@@ -183,6 +184,7 @@
     <ClInclude Include="service\CommitService.h" />
     <ClInclude Include="service\HistoryService.h" />
     <ClInclude Include="service\MergeService.h" />
+    <ClInclude Include="service\RemoteService.h" />
     <ClInclude Include="service\RepositoryService.h" />
     <ClInclude Include="service\WorkspaceService.h" />
     <ClInclude Include="storage\FileManager.h" />

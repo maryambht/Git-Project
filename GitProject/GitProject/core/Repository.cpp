@@ -59,13 +59,11 @@ string Repository::getCurrentBranchName() {
 }
 
 string Repository::getCurrentCommitId() {
-    if (headDetached) {
+    if (isHeadDetached)
         return head;
-    }
 
     return refTable.getBranchCommitId(head);
 }
-
 void Repository::setHeadBranch(string branchName) {
     head = branchName;
     headDetached = false;
@@ -77,9 +75,11 @@ void Repository::setHeadDetached(string commitId) {
 }
 
 void Repository::registerCommit(Commit commit, string branchName) {
-    commits.insert(commit.getCommitHash(), commit);
-    branchTree.addCommit(branchName, commit.getCommitHash()); 
-    refTable.setBranchCommitId(branchName, commit.getCommitHash());
+    string commitId = commit.getCommitHash();
+
+    commits.insert(commitId, commit);
+    branchTree.addCommit(branchName, commitId);
+    refTable.setBranchCommitId(branchName, commitId);
 }
 
 void Repository::startMerge(MergeState state) {
