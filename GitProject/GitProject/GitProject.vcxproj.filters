@@ -72,6 +72,12 @@
     <ClCompile Include="service\WorkspaceService.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="service\MergeService.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="service\CommitService.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="dataStructers\AVLTree.h">
@@ -150,6 +156,12 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="service\WorkspaceService.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="service\MergeService.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="service\CommitService.h">
       <Filter>Header Files</Filter>
     </ClInclude>
   </ItemGroup>

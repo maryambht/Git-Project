@@ -47,6 +47,9 @@ public:
     string readCommitContent(const string& commitId, const string& path);
     void checkoutFiles(const string& fromCommitId, const string& toCommitId);
     void restoreWorkingTree(const string& commitId);
+
+    void stageDeletion(const string& path);
+    void stageCommitVersion(const string& commitId, const string& path, ChangeType::Type type);
 };
 
 #endif

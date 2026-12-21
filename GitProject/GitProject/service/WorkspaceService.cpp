@@ -337,3 +337,23 @@ void WorkspaceService::restoreWorkingTree(const string& commitId) {
 
     writeCommitFiles(commitId, target);
 }
+void WorkspaceService::stageDeletion(const string& path) {
+    TrackedFile* tracked = findInHead(path);
+
+    if (tracked == NULL)
+        throw VcsException("file is not tracked: " + path);
+
+    if (storage.workingFileExists(path))
+        storage.deleteWorkingFile(path);
+
+    repo.getStaging().add(StagedFile(path, ChangeType(ChangeType::DELETED), tracked->getFileHash()));
+}
+
+void WorkspaceService::stageCommitVersion(const string& commitId, const string& path, ChangeType::Type type) {
+    string content = readCommitContent(commitId, path);   
+    TrackedFile* tracked = repo.getCommits().search(commitId)->getFiles().search(path);
+
+    storage.writeWorkingFile(path, content);
+    storage.writeStagedFile(path, content);
+    repo.getStaging().add(StagedFile(path, ChangeType(type), tracked->getFileHash()));
+}
