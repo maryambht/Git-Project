@@ -6,8 +6,8 @@ using namespace std;
 
 class DiffEngine {
 public:
-    string createConflict(string oursContent, string theirsContent);
-    bool existsConflict(string content);
+    static string createConflict(string oursContent, string theirsContent);
+    static bool existsConflict(string content);
 };
 
 #endif
