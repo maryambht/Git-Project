@@ -23,11 +23,6 @@ public:
         MyArrayList<Commit>& result
     );
 
-    void getBranchHistory(
-        const string& branchName,
-        MyArrayList<Commit>& result
-    );
-
     bool getCommitInfo(const string& commitId, Commit& result);
 };
 

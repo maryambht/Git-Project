@@ -84,6 +84,12 @@
     <ClCompile Include="service\RemoteService.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="view\ConsoleView.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="view\CLI.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="dataStructers\AVLTree.h">
@@ -174,6 +180,12 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="service\RemoteService.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="view\ConsoleView.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="view\CLI.h">
       <Filter>Header Files</Filter>
     </ClInclude>
   </ItemGroup>

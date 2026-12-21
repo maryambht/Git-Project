@@ -157,6 +157,8 @@
     <ClCompile Include="service\RepositoryService.cpp" />
     <ClCompile Include="service\WorkspaceService.cpp" />
     <ClCompile Include="storage\FileManager.cpp" />
+    <ClCompile Include="view\CLI.cpp" />
+    <ClCompile Include="view\ConsoleView.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="algorithms\DiffEngine.h" />
@@ -189,6 +191,8 @@
     <ClInclude Include="service\WorkspaceService.h" />
     <ClInclude Include="storage\FileManager.h" />
     <ClInclude Include="storage\RepositoryStorage.h" />
+    <ClInclude Include="view\CLI.h" />
+    <ClInclude Include="view\ConsoleView.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
