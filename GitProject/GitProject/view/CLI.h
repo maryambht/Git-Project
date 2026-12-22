@@ -44,6 +44,12 @@ private:
     void handleRestore(istringstream& arguments);
     void handleCommit(istringstream& arguments);
 
+    bool handleHistoryCommands(const string& command, istringstream& arguments);
+    void handleLog(istringstream& arguments);
+    void handleShow(istringstream& arguments);
+    void handleSearch(istringstream& arguments);
+
+
 public:
     CLI(
         RepositoryService& repositoryService,

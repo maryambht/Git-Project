@@ -30,6 +30,11 @@ public:
     void showRestoreResult(const string& path, bool stagedOnly);
     void showCommitResult(const string& commitId, const string& message);
 
+
+    void showLog(MyArrayList<Commit*>& commits);
+    void showCommitDetails(Commit* commit);
+    void showSearchResults(const string& keyword, MyArrayList<Commit*>& commits);
+
     
 };
 

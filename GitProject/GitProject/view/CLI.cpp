@@ -61,8 +61,13 @@ void CLI::processCommand(const string& input) {
     try {
         if (handleRepositoryCommands(command, commandLine))
             return;
+
         if (handleWorkspaceCommands(command, commandLine))
             return;
+
+        if (handleHistoryCommands(command, commandLine))
+            return;
+
         view.showUnknownCommand();
     }
     catch (VcsException& error) {
@@ -249,4 +254,63 @@ void CLI::handleCommit(istringstream& arguments) {
 
     string commitId = commitService.commit(message);
     view.showCommitResult(commitId, message);
+}
+
+
+bool CLI::handleHistoryCommands(const string& command, istringstream& arguments) {
+    if (command == "log") {
+        handleLog(arguments);
+    }
+    else if (command == "show") {
+        handleShow(arguments);
+    }
+    else if (command == "search") {
+        handleSearch(arguments);
+    }
+    else {
+        return false;
+    }
+    return true;
+}
+
+void CLI::handleLog(istringstream& arguments) {
+    if (hasExtraArgument(arguments)) {
+        view.showInvalidArguments();
+        return;
+    }
+
+    workspaceService.checkRepositoryExists();
+
+    MyArrayList<Commit*> commits;
+    historyService.getCommitHistory(commits);
+    view.showLog(commits);
+}
+
+void CLI::handleShow(istringstream& arguments) {
+    string commitId;
+
+    if (!(arguments >> commitId) || hasExtraArgument(arguments)) {
+        view.showInvalidArguments();
+        return;
+    }
+
+    workspaceService.checkRepositoryExists();
+
+    string fullId = historyService.resolveCommitId(commitId);
+    view.showCommitDetails(historyService.getCommitInfo(fullId));
+}
+
+void CLI::handleSearch(istringstream& arguments) {
+    string keyword;
+
+    if (!(arguments >> quoted(keyword)) || hasExtraArgument(arguments)) {
+        view.showInvalidArguments();
+        return;
+    }
+
+    workspaceService.checkRepositoryExists();
+
+    MyArrayList<Commit*> commits;
+    historyService.searchCommits(keyword, commits);
+    view.showSearchResults(keyword, commits);
 }

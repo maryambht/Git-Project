@@ -1,4 +1,3 @@
-
 #include <iostream>
 #include <string>
 
@@ -81,7 +80,11 @@ int main() {
 
     string input;
 
-    cout << "Git CLI is running." << endl;
+    cout << "===================================" << endl;
+    cout << "          Git CLI Tester           " << endl;
+    cout << "===================================" << endl;
+
+    cout << "Repository, Workspace and History commands are available." << endl;
     cout << "Enter exit to close the program." << endl;
 
     while (true) {

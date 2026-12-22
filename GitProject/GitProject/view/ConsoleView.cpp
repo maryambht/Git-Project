@@ -1,5 +1,7 @@
-
 #include "ConsoleView.h"
+#include <ctime>
+#include <iomanip>
+#include <sstream>
 #include <iostream>
 
 using namespace std;
@@ -43,7 +45,7 @@ void ConsoleView::showError(const string& message) {
     cout << "Error: " << message << endl;
 }
 
-// Workspace commands
+
 
 void ConsoleView::showAddResult(const string& path) {
     cout << "File added successfully: " << path << endl;
@@ -161,4 +163,75 @@ void ConsoleView::showCommitResult(
     cout << "Commit created successfully." << endl;
     cout << "Commit ID: " << commitId << endl;
     cout << "Message: " << message << endl;
+}
+void ConsoleView::showLog(MyArrayList<Commit*>& commits) {
+    if (commits.isEmpty()) {
+        cout << "No commits yet." << endl;
+        return;
+    }
+
+    for (int i = 0; i < commits.size(); i++) {
+        Commit* commit = commits.get(i);
+
+        cout << "commit " << commit->getCommitHash() << endl;
+        cout << "Author: " << commit->getAuthor() << endl;
+        cout << "Date:   " << formatTimestamp(commit->getTimestamp()) << endl;
+        cout << endl << "    " << commit->getMessage() << endl;
+
+        if (i < commits.size() - 1)
+            cout << endl;
+    }
+}
+
+void ConsoleView::showCommitDetails(Commit* commit) {
+    cout << "commit " << commit->getCommitHash() << endl;
+
+    if (commit->isRoot())
+        cout << "Parent: (none, root commit)" << endl;
+    else
+        cout << "Parent: " << commit->getParentHash() << endl;
+
+    cout << "Author: " << commit->getAuthor() << endl;
+    cout << "Date:   " << formatTimestamp(commit->getTimestamp()) << endl;
+    cout << endl << "    " << commit->getMessage() << endl;
+
+    MyArrayList<string> paths;
+    MyArrayList<TrackedFile> files;
+    commit->getFiles().inorder(paths, files);
+
+    cout << endl << "Files in this commit (" << paths.size() << "):" << endl;
+
+    for (int i = 0; i < paths.size(); i++)
+        cout << "    " << paths.get(i) << endl;
+}
+
+void ConsoleView::showSearchResults(const string& keyword, MyArrayList<Commit*>& commits) {
+    if (commits.isEmpty()) {
+        cout << "No commits found for \"" << keyword << "\"." << endl;
+        return;
+    }
+
+    cout << commits.size() << " commit(s) found for \"" << keyword << "\":" << endl;
+
+    for (int i = 0; i < commits.size(); i++) {
+        Commit* commit = commits.get(i);
+
+        cout << "    " << commit->getCommitHash().substr(0, 7)
+            << "  " << commit->getMessage() << endl;
+    }
+}
+string ConsoleView::formatTimestamp(long long milliseconds) {
+
+    time_t seconds = milliseconds / 1000;
+
+    tm timeInfo;
+
+    if (localtime_s(&timeInfo, &seconds) != 0)
+        return "Invalid timestamp";
+
+    stringstream result;
+
+    result << put_time(&timeInfo, "%Y-%m-%d %H:%M:%S");
+
+    return result.str();
 }
