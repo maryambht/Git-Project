@@ -49,6 +49,17 @@ private:
     void handleShow(istringstream& arguments);
     void handleSearch(istringstream& arguments);
 
+    bool handleBranchCommands(const string& command, istringstream& arguments);
+    void handleBranch(istringstream& arguments);
+    void handleCheckout(istringstream& arguments);
+
+
+
+    bool handleMergeCommands(const string& command, istringstream& arguments);
+    void handleMerge(istringstream& arguments);
+    void handleConflict(istringstream& arguments);
+    void handleRevert(istringstream& arguments);
+
 
 public:
     CLI(

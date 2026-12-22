@@ -67,7 +67,11 @@ void CLI::processCommand(const string& input) {
 
         if (handleHistoryCommands(command, commandLine))
             return;
+        if (handleBranchCommands(command, commandLine))
+            return;
 
+        if (handleMergeCommands(command, commandLine))
+            return;
         view.showUnknownCommand();
     }
     catch (VcsException& error) {
@@ -313,4 +317,141 @@ void CLI::handleSearch(istringstream& arguments) {
     MyArrayList<Commit*> commits;
     historyService.searchCommits(keyword, commits);
     view.showSearchResults(keyword, commits);
+}
+
+
+bool CLI::handleBranchCommands(const string& command, istringstream& arguments) {
+    if (command == "branch") {
+        handleBranch(arguments);
+    }
+    else if (command == "checkout") {
+        handleCheckout(arguments);
+    }
+    else {
+        return false;
+    }
+    return true;
+}
+
+void CLI::handleBranch(istringstream& arguments) {
+    string name;
+
+    if (!(arguments >> name)) {
+        MyArrayList<string> lines;
+        branchService.listBranches(lines);
+        view.showBranchList(lines);
+        return;
+    }
+
+    if (hasExtraArgument(arguments)) {
+        view.showInvalidArguments();
+        return;
+    }
+
+    branchService.createBranch(name);
+    view.showBranchCreated(name);
+}
+
+void CLI::handleCheckout(istringstream& arguments) {
+    string target;
+
+    if (!(arguments >> target) || hasExtraArgument(arguments)) {
+        view.showInvalidArguments();
+        return;
+    }
+
+    if (branchService.hasBranch(target)) {
+        branchService.checkoutBranch(target);
+        view.showCheckoutBranch(target);
+        return;
+    }
+
+    string commitId;
+
+    try {
+        commitId = historyService.resolveCommitId(target);
+    }
+    catch (VcsException&) {
+        throw VcsException("no such branch or commit: " + target);
+    }
+
+    branchService.checkoutBranch(commitId);
+    view.showCheckoutCommit(commitId);
+}
+
+
+
+
+bool CLI::handleMergeCommands(const string& command, istringstream& arguments) {
+    if (command == "merge") {
+        handleMerge(arguments);
+    }
+    else if (command == "conflict") {
+        handleConflict(arguments);
+    }
+    else if (command == "revert") {
+        handleRevert(arguments);
+    }
+    else {
+        return false;
+    }
+    return true;
+}
+
+void CLI::handleMerge(istringstream& arguments) {
+    string value;
+
+    if (!(arguments >> value) || hasExtraArgument(arguments)) {
+        view.showInvalidArguments();
+        return;
+    }
+
+    if (value == "--abort") {
+        mergeService.abort();
+        view.showMergeAborted();
+        return;
+    }
+
+    MyArrayList<string> conflictPaths;
+    MergeService::MergeResult result = mergeService.merge(value, conflictPaths);
+
+    if (result == MergeService::MERGED)
+        view.showMergeSuccess(value);
+    else if (result == MergeService::UP_TO_DATE)
+        view.showMergeUpToDate();
+    else
+        view.showMergeConflicts(conflictPaths);
+}
+
+void CLI::handleConflict(istringstream& arguments) {
+    string subCommand;
+    string path;
+    string flag;
+    string mode;
+
+    if (!(arguments >> subCommand) || subCommand != "resolve" ||
+        !(arguments >> quoted(path)) ||
+        !(arguments >> flag) || flag != "--use" ||
+        !(arguments >> mode) || hasExtraArgument(arguments)) {
+        view.showInvalidArguments();
+        return;
+    }
+
+    bool mergeCompleted = mergeService.resolve(path, mode);
+    view.showResolveResult(path, mergeCompleted);
+}
+
+void CLI::handleRevert(istringstream& arguments) {
+    string commitId;
+
+    if (!(arguments >> commitId) || hasExtraArgument(arguments)) {
+        view.showInvalidArguments();
+        return;
+    }
+
+    workspaceService.checkRepositoryExists();
+
+    string fullId = historyService.resolveCommitId(commitId);
+    string newId = mergeService.revert(fullId);
+    view.showRevertResult(newId);
 }

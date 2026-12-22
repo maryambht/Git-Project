@@ -235,3 +235,58 @@ string ConsoleView::formatTimestamp(long long milliseconds) {
 
     return result.str();
 }
+
+void ConsoleView::showBranchList(MyArrayList<string>& lines) {
+    if (lines.isEmpty()) {
+        cout << "No branches." << endl;
+        return;
+    }
+
+    for (int i = 0; i < lines.size(); i++)
+        cout << lines.get(i) << endl;
+}
+
+void ConsoleView::showBranchCreated(const string& name) {
+    cout << "Branch created: " << name << endl;
+}
+
+void ConsoleView::showCheckoutBranch(const string& name) {
+    cout << "Switched to branch '" << name << "'" << endl;
+}
+
+void ConsoleView::showCheckoutCommit(const string& commitId) {
+    cout << "Note: HEAD is now detached at " << commitId.substr(0, 7) << endl;
+}
+
+void ConsoleView::showMergeSuccess(const string& source) {
+    cout << "Merged branch '" << source << "' successfully." << endl;
+}
+
+void ConsoleView::showMergeUpToDate() {
+    cout << "Already up to date." << endl;
+}
+
+void ConsoleView::showMergeConflicts(MyArrayList<string>& paths) {
+    cout << "Automatic merge failed. Conflicts found in " << paths.size() << " file(s):" << endl;
+
+    for (int i = 0; i < paths.size(); i++)
+        cout << "    " << paths.get(i) << endl;
+
+    cout << "Resolve them with: git conflict resolve <file_path> --use <ours | theirs | manual>" << endl;
+    cout << "Or cancel the merge with: git merge --abort" << endl;
+}
+
+void ConsoleView::showMergeAborted() {
+    cout << "Merge aborted." << endl;
+}
+
+void ConsoleView::showResolveResult(const string& path, bool mergeCompleted) {
+    cout << "Conflict resolved: " << path << endl;
+
+    if (mergeCompleted)
+        cout << "All conflicts resolved. Merge commit created." << endl;
+}
+
+void ConsoleView::showRevertResult(const string& commitId) {
+    cout << "Reverted. New commit: " << commitId.substr(0, 7) << endl;
+}

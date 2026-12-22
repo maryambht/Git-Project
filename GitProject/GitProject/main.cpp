@@ -31,11 +31,8 @@ int main() {
     }
 
     WorkspaceService workspaceService(repository, storage);
-
     CommitService commitService(repository, storage);
-
     RepositoryService repositoryService(repository, storage);
-
     HistoryService historyService(repository);
 
     BranchService branchService(
@@ -84,7 +81,8 @@ int main() {
     cout << "          Git CLI Tester           " << endl;
     cout << "===================================" << endl;
 
-    cout << "Repository, Workspace and History commands are available." << endl;
+    cout << "Repository, Workspace, History," << endl;
+    cout << "Branch and Merge commands are available." << endl;
     cout << "Enter exit to close the program." << endl;
 
     while (true) {

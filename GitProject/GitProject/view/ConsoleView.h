@@ -35,6 +35,20 @@ public:
     void showCommitDetails(Commit* commit);
     void showSearchResults(const string& keyword, MyArrayList<Commit*>& commits);
 
+
+    void showBranchList(MyArrayList<string>& lines);
+    void showBranchCreated(const string& name);
+    void showCheckoutBranch(const string& name);
+    void showCheckoutCommit(const string& commitId);
+
+
+    void showMergeSuccess(const string& source);
+    void showMergeUpToDate();
+    void showMergeConflicts(MyArrayList<string>& paths);
+    void showMergeAborted();
+    void showResolveResult(const string& path, bool mergeCompleted);
+    void showRevertResult(const string& commitId);
+
     
 };
 
