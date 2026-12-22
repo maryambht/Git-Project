@@ -1,6 +1,7 @@
 
 #include "RemoteService.h"
 #include "../exception/VcsException.h"
+#include "../storage/FileManager.h"
 
 RemoteService::RemoteService(
     Repository& repo,
@@ -316,4 +317,42 @@ void RemoteService::isRemoteExists(const string& path) {
     empty.getRefTable().setBranchCommitId("main", "");
 
     storage.saveRemote(path, empty);
+}
+
+void RemoteService::clone(const string& remotePath, const string& localPath) {
+    if (remotePath.empty() || localPath.empty())
+        throw VcsException("remote path and local path must not be empty");
+
+    if (!storage.remoteExists(remotePath))
+        throw VcsException("Remote repository does not exist: " + remotePath);
+
+    if (!storage.isDirectoryEmptyOrMissing(localPath))
+        throw VcsException("destination path already exists and is not empty: " + localPath);
+
+    storage.copyRepository(remotePath, localPath);
+
+    // open the fresh copy as its own repository
+    FileManager localStorage(localPath);
+    Repository localRepo;
+
+    localStorage.load(localRepo);
+
+    localRepo.getConfig().setRemote(remotePath);
+    localRepo.getStaging().clear();
+    localStorage.clearStagedFiles();
+
+    if (localRepo.isMerging())
+        localRepo.endMerge();
+
+    if (localRepo.isHeadDetached() && localRepo.getRefTable().hasBranch("main"))
+        localRepo.setHeadBranch("main");
+
+    string headCommitId = localRepo.getCurrentCommitId();
+
+    if (!headCommitId.empty()) {
+        WorkspaceService localWorkspace(localRepo, localStorage);
+        localWorkspace.checkoutFiles("", headCommitId);
+    }
+
+    localStorage.save(localRepo);
 }

@@ -36,6 +36,8 @@ public:
     void push(const string& branchName);
 
     void pull(const string& branchName);
+
+    void clone(const string& remotePath, const string& localPath);
 };
 
 #endif

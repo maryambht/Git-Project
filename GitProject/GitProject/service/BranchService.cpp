@@ -43,7 +43,7 @@ void BranchService::createBranch(const string& name) {
 
     string tip = repo.getCurrentCommitId();
 
-    repo.getBranchTree().createBranch( name, repo.getCurrentBranchName(), tip);
+    repo.getBranchTree().createBranch(name, repo.getCurrentBranchName(), tip);
 
     repo.getRefTable().setBranchCommitId(name, tip);
 
@@ -104,4 +104,10 @@ void BranchService::checkoutBranch(const string& target) {
         repo.setHeadDetached(targetCommitId);
 
     storage.save(repo);
+}
+
+bool BranchService::hasBranch(const string& name) {
+    workspace.checkRepositoryExists();
+
+    return repo.getRefTable().hasBranch(name);
 }

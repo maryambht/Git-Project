@@ -25,6 +25,7 @@ public:
     void createBranch(const string& name);
     void listBranches(MyArrayList<string>& lines);
     void checkoutBranch(const string& target);
+    bool hasBranch(const string& name);
 };
 
 #endif

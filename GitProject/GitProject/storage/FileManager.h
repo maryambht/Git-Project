@@ -39,6 +39,7 @@ public:
     void copyRepository(const string& fromPath, const string& toPath) override;
 
     void deleteStagedFile(const string& path);
+    bool isDirectoryEmptyOrMissing(const string& path) override;
 };
 
 #endif

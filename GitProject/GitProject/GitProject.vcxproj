@@ -148,11 +148,12 @@
     <ClCompile Include="core\TrackedFile.cpp" />
     <ClCompile Include="core\StagedFile.cpp" />
     <ClCompile Include="core\StagingArea.cpp" />
-    <ClCompile Include="GitProject.cpp" />
+    <ClCompile Include="main.cpp" />
     <ClCompile Include="service\BranchService.cpp" />
     <ClCompile Include="service\CommitService.cpp" />
     <ClCompile Include="service\HistoryService.cpp" />
     <ClCompile Include="service\MergeService.cpp" />
+    <ClCompile Include="service\PullRequestService.cpp" />
     <ClCompile Include="service\RemoteService.cpp" />
     <ClCompile Include="service\RepositoryService.cpp" />
     <ClCompile Include="service\WorkspaceService.cpp" />
@@ -186,6 +187,7 @@
     <ClInclude Include="service\CommitService.h" />
     <ClInclude Include="service\HistoryService.h" />
     <ClInclude Include="service\MergeService.h" />
+    <ClInclude Include="service\PullRequestService.h" />
     <ClInclude Include="service\RemoteService.h" />
     <ClInclude Include="service\RepositoryService.h" />
     <ClInclude Include="service\WorkspaceService.h" />

@@ -1,0 +1,63 @@
+#ifndef CLI_H
+#define CLI_H
+
+#include <string>
+#include <sstream>
+
+#include "ConsoleView.h"
+#include "../service/RepositoryService.h"
+#include "../service/WorkspaceService.h"
+#include "../service/CommitService.h"
+#include "../service/HistoryService.h"
+#include "../service/BranchService.h"
+#include "../service/MergeService.h"
+#include "../service/RemoteService.h"
+#include "../service/PullRequestService.h"
+
+using namespace std;
+
+class CLI {
+private:
+    RepositoryService& repositoryService;
+    WorkspaceService& workspaceService;
+    CommitService& commitService;
+    HistoryService& historyService;
+    BranchService& branchService;
+    MergeService& mergeService;
+    RemoteService& remoteService;
+    PullRequestService& pullRequestService;
+    ConsoleView& view;
+
+    bool hasExtraArgument(istringstream& arguments);
+    bool readNumber(istringstream& arguments, int& number);
+
+    bool handleRepositoryCommands( const string& command,istringstream& arguments);
+    void handleInit(istringstream& arguments);
+    void handleRegister(istringstream& arguments);
+    void handleRemote(istringstream& arguments);
+
+    bool handleWorkspaceCommands(const string& command, istringstream& arguments);
+    void handleAdd(istringstream& arguments);
+    void handleRemove(istringstream& arguments);
+    void handleListFiles(istringstream& arguments);
+    void handleStatus(istringstream& arguments);
+    void handleRestore(istringstream& arguments);
+    void handleCommit(istringstream& arguments);
+
+public:
+    CLI(
+        RepositoryService& repositoryService,
+        WorkspaceService& workspaceService,
+        CommitService& commitService,
+        HistoryService& historyService,
+        BranchService& branchService,
+        MergeService& mergeService,
+        RemoteService& remoteService,
+        PullRequestService& pullRequestService,
+        ConsoleView& view
+    );
+
+    void processCommand(const string& input);
+};
+
+#endif

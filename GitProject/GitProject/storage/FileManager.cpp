@@ -719,3 +719,15 @@ void FileManager::deleteStagedFile(const string& path) {
 
     removeEmptyParents(file.parent_path(), base);
 }
+
+bool FileManager::isDirectoryEmptyOrMissing(const string& path) {
+    fs::path target = resolveRoot(path);
+    error_code ec;
+
+    if (!fs::exists(target, ec))
+        return true;
+    if (!isDir(target))
+        return false;
+
+    return fs::is_empty(target, ec);
+}
