@@ -51,18 +51,13 @@ void CLI::handleRegister(istringstream& arguments) {
     string email;
     string extraArgument;
 
-    if (!(arguments >> name >> email)) {
-        view.showInvalidArguments();
-        return;
-    }
-
-    if (arguments >> extraArgument) {
+    if (!(arguments >> quoted(name) >> email) ||
+        (arguments >> extraArgument)) {
         view.showInvalidArguments();
         return;
     }
 
     bool result = repositoryService.registerUser(name, email);
-
     view.showRegisterResult(result);
 }
 void CLI::handleRemote(istringstream& arguments) {

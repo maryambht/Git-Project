@@ -704,4 +704,18 @@ void FileManager::copyRepository(const string& fromPath, const string& toPath) {
         throw VcsException("destination already contains a repository: " + toPath);
 
     copyDirectory(from, to);
+
+}
+
+void FileManager::deleteStagedFile(const string& path) {
+    fs::path base = resolveRoot(rootPath) / META / "staging" / "files";
+    fs::path file = base / safeRelative(path);
+
+    error_code ec;
+
+    fs::remove(file, ec);
+
+    check(ec, "cannot delete staged file");
+
+    removeEmptyParents(file.parent_path(), base);
 }

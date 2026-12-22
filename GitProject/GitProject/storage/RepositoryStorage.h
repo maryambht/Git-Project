@@ -38,6 +38,10 @@ public:
     virtual void copyCommitToRemote(const string& remotePath, const string& commitId) = 0;
     virtual void copyCommitFromRemote(const string& remotePath, const string& commitId) = 0;
     virtual void copyRepository(const string& fromPath, const string& toPath) = 0;
+
+
+    virtual bool isDirectoryEmptyOrMissing(const string& path) = 0;
+    virtual void deleteStagedFile(const string& path) = 0;
 };
 
 #endif

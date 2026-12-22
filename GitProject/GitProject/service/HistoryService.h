@@ -16,14 +16,14 @@ private:
 
 public:
     HistoryService(Repository& repo);
-    void getCommitHistory(MyArrayList<Commit>& result);
+    void getCommitHistory(MyArrayList<Commit*>& result);
+    Commit* getCommitInfo(const string& commitId);  
 
     void getBranchHistory(
         const string& branchName,
         MyArrayList<Commit>& result
     );
 
-    bool getCommitInfo(const string& commitId, Commit& result);
 };
 
 #endif

@@ -59,7 +59,7 @@ string Repository::getCurrentBranchName() {
 }
 
 string Repository::getCurrentCommitId() {
-    if (isHeadDetached)
+    if (isHeadDetached())
         return head;
 
     return refTable.getBranchCommitId(head);

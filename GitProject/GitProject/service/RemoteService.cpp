@@ -13,12 +13,7 @@ string RemoteService::getRemotePath() {
     if (!repo.getConfig().hasRemote())
         throw VcsException("No remote has been configured");
 
-    string path = repo.getConfig().getRemotePath();
-
-    if (!storage.remoteExists(path))
-        throw VcsException("Remote repository does not exist");
-
-    return path;
+    return repo.getConfig().getRemotePath();
 }
 
 bool RemoteService::isAncestor(
@@ -46,61 +41,24 @@ bool RemoteService::isAncestor(
     return false;
 }
 
-void RemoteService::createRemote(const string& path) {
+void RemoteService::push(const string& branchName) {
     workspace.checkRepositoryExists();
 
-    if (path.empty())
-        throw VcsException("Remote path cannot be empty");
-
-    if (repo.getConfig().hasRemote())
-        throw VcsException("A remote is already configured");
-
-    if (storage.remoteExists(path))
-        throw VcsException("Remote repository already exists");
-
-    storage.createRemoteLayout(path);
-
-    Repository remoteRepo;
-
-    remoteRepo.getRefTable().setBranchCommitId("main", "");
-
-    storage.saveRemote(path, remoteRepo);
-
-    repo.getConfig().setRemote(path);
-
-    storage.save(repo);
-}
-
-void RemoteService::removeRemote() {
-    workspace.checkRepositoryExists();
-
-    if (!repo.getConfig().hasRemote())
-        throw VcsException("No remote has been configured");
-
-    repo.getConfig().setRemote("");
-
-    storage.save(repo);
-}
-
-void RemoteService::push() {
-    workspace.checkRepositoryExists();
-
-    if (repo.isHeadDetached())
-        throw VcsException("Cannot push from detached HEAD");
+    if (!repo.getRefTable().hasBranch(branchName))
+        throw VcsException("branch not found: " + branchName);
 
     if (repo.isMerging())
         throw VcsException("Cannot push while merge is in progress");
 
-    if (!repo.hasCommits())
-        throw VcsException("No commits to push");
+    string localTip =
+        repo.getRefTable().getBranchCommitId(branchName);
+
+    if (localTip.empty())
+        throw VcsException("Branch has no commits");
 
     string path = getRemotePath();
 
-    string branchName = repo.getCurrentBranchName();
-    string localTip = repo.getRefTable().getBranchCommitId(branchName);
-
-    if (localTip.empty())
-        throw VcsException("Current branch has no commits");
+    isRemoteExists(path);
 
     Repository remoteRepo;
     storage.loadRemote(path, remoteRepo);
@@ -126,7 +84,9 @@ void RemoteService::push() {
 
     if (remoteBranch == NULL) {
         if (localBranch->parent == NULL)
-            throw VcsException("Remote root branch does not match local root branch");
+            throw VcsException(
+                "Remote root branch does not match local root branch"
+            );
 
         BranchTree::BranchNode* remoteParent =
             remoteRepo.getBranchTree().findBranch(
@@ -196,43 +156,26 @@ void RemoteService::push() {
     storage.saveRemote(path, remoteRepo);
 }
 
-void RemoteService::pull() {
+void RemoteService::pull(const string& branchName) {
     workspace.checkRepositoryExists();
 
-    if (repo.isHeadDetached())
-        throw VcsException("Cannot pull from detached HEAD");
+    if (!repo.getConfig().isRegistered())
+        throw VcsException("user is not registered, run: git register");
 
     if (repo.isMerging())
-        throw VcsException("Cannot pull while merge is in progress");
+        throw VcsException("merge in progress, resolve conflicts first");
 
     workspace.checkCleanState();
 
     string path = getRemotePath();
-    string branchName = repo.getCurrentBranchName();
+
+    if (!storage.remoteExists(path))
+        throw VcsException("Remote repository does not exist");
 
     Repository remoteRepo;
     storage.loadRemote(path, remoteRepo);
 
-    string localTip =
-        repo.getRefTable().getBranchCommitId(branchName);
 
-    string remoteTip =
-        remoteRepo.getRefTable().getBranchCommitId(branchName);
-
-    if (remoteTip.empty())
-        throw VcsException("Remote branch has no commits");
-
-    if (!isAncestor(remoteRepo, localTip, remoteTip)) {
-        throw VcsException(
-            "Pull rejected: local and remote histories have diverged"
-        );
-    }
-
-    BranchTree::BranchNode* localBranch =
-        repo.getBranchTree().findBranch(branchName);
-
-    if (localBranch == NULL)
-        throw VcsException("Local branch was not found");
 
     BranchTree::BranchNode* remoteBranch =
         remoteRepo.getBranchTree().findBranch(branchName);
@@ -240,12 +183,61 @@ void RemoteService::pull() {
     if (remoteBranch == NULL)
         throw VcsException("Remote branch was not found");
 
+    string remoteTip =
+        remoteRepo.getRefTable().getBranchCommitId(branchName);
+
+    if (remoteTip.empty())
+        throw VcsException("Remote branch has no commits");
+
+
+
+    BranchTree::BranchNode* localBranch =
+        repo.getBranchTree().findBranch(branchName);
+
+    string localTip;
+
+    if (localBranch == NULL) {
+        if (remoteBranch->parent == NULL ||
+            repo.getBranchTree().findBranch(
+                remoteBranch->parent->name
+            ) == NULL) {
+            throw VcsException(
+                "Parent branch does not exist locally, pull it first"
+            );
+        }
+
+        localBranch = repo.getBranchTree().createBranch(
+            branchName,
+            remoteBranch->parent->name,
+            remoteBranch->forkCommitId
+        );
+
+        localTip =
+            repo.getRefTable().getBranchCommitId(branchName);
+    }
+    else {
+        localTip =
+            repo.getRefTable().getBranchCommitId(branchName);
+    }
+
+    string oldTip = localTip;
+
+
+
+    if (!isAncestor(remoteRepo, localTip, remoteTip))
+        throw VcsException(
+            "Pull rejected: local history is not an ancestor of remote history"
+        );
+
+
+
     MyArrayList<string> commitsToCopy;
 
     string currentId = remoteTip;
 
     while (currentId != localTip && !currentId.empty()) {
-        Commit* current = remoteRepo.getCommits().search(currentId);
+        Commit* current =
+            remoteRepo.getCommits().search(currentId);
 
         if (current == NULL)
             throw VcsException("Remote commit not found: " + currentId);
@@ -257,21 +249,27 @@ void RemoteService::pull() {
     }
 
     if (currentId != localTip)
-        throw VcsException("Cannot find local HEAD in remote history");
+        throw VcsException(
+            "Cannot find local HEAD in remote history"
+        );
+
 
     int i = commitsToCopy.size() - 1;
 
     while (i >= 0) {
         string commitId = commitsToCopy.get(i);
 
-        Commit* current = remoteRepo.getCommits().search(commitId);
-
-        storage.copyCommitFromRemote(path, commitId);
+        Commit* current =
+            remoteRepo.getCommits().search(commitId);
 
         repo.getCommits().insert(commitId, *current);
 
+        storage.copyCommitFromRemote(path, commitId);
+
         i--;
     }
+
+
 
     LinkedListNode<string>* currentCommit =
         remoteBranch->commits.getHead();
@@ -285,6 +283,8 @@ void RemoteService::pull() {
         currentCommit = currentCommit->next;
     }
 
+
+
     repo.getRefTable().setBranchCommitId(
         branchName,
         remoteTip
@@ -292,5 +292,28 @@ void RemoteService::pull() {
 
     storage.save(repo);
 
-    workspace.restoreWorkingTree(remoteTip);
+
+
+    if (!repo.isHeadDetached() &&
+        repo.getCurrentBranchName() == branchName) {
+
+        workspace.checkoutFiles(oldTip, remoteTip);
+    }
+}
+
+void RemoteService::isRemoteExists(const string& path) {
+    if (storage.remoteExists(path))
+        return;
+
+    if (!storage.isDirectoryEmptyOrMissing(path))
+        throw VcsException("Remote directory is not empty");
+
+    storage.createRemoteLayout(path);
+
+    Repository empty;
+
+    empty.setHeadBranch("main");
+    empty.getRefTable().setBranchCommitId("main", "");
+
+    storage.saveRemote(path, empty);
 }

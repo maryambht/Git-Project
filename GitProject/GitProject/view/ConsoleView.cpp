@@ -24,3 +24,15 @@ void ConsoleView::showRemoteResult(bool success) {
         cout << "Failed to configure remote repository." << endl;
     }
 }
+void ConsoleView::showRegisterResult(bool success) {
+    if (success) {
+        cout << "User registered successfully." << endl;
+    }
+    else {
+        cout << "Could not register user. Make sure the repository is initialized and the information is valid." << endl;
+    }
+}
+
+void ConsoleView::showInvalidArguments() {
+    cout << "Invalid arguments." << endl;
+}

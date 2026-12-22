@@ -3,6 +3,7 @@
 #define REMOTE_SERVICE_H
 
 #include <string>
+
 #include "../core/Repository.h"
 #include "../storage/RepositoryStorage.h"
 #include "WorkspaceService.h"
@@ -23,6 +24,8 @@ private:
         const string& descendantId
     );
 
+    void isRemoteExists(const string& path);
+
 public:
     RemoteService(
         Repository& repo,
@@ -30,11 +33,9 @@ public:
         WorkspaceService& workspace
     );
 
-    void createRemote(const string& path);
-    void removeRemote();
+    void push(const string& branchName);
 
-    void push();
-    void pull();
+    void pull(const string& branchName);
 };
 
 #endif

@@ -1,3 +1,4 @@
+
 #include "WorkspaceService.h"
 #include "../exception/VcsException.h"
 #include "../algorithms/Hasher.h"
@@ -24,7 +25,6 @@ TrackedFile* WorkspaceService::findInHead(const string& path) {
 
     return head->getFiles().search(path);
 }
-
 
 bool WorkspaceService::matchesPath(const string& target, const string& filePath) {
     if (target == ".")
@@ -79,7 +79,6 @@ void WorkspaceService::add(const string& path) {
 
     bool found = false;
 
-
     MyArrayList<string> workingFiles;
     storage.listWorkingFiles(workingFiles);
 
@@ -88,38 +87,56 @@ void WorkspaceService::add(const string& path) {
 
         if (!matchesPath(path, file))
             continue;
+
         found = true;
 
         string content = storage.readWorkingFile(file);
         TrackedFile* tracked = findInHead(file);
 
-        if (tracked != NULL && !Hasher::isContentChanged(content, tracked->getFileHash())) {
-            repo.getStaging().remove(file);
+        if (tracked != NULL &&
+            !Hasher::isContentChanged(content, tracked->getFileHash())) {
+
+            if (repo.getStaging().remove(file))
+                storage.deleteStagedFile(file);
+
             continue;
         }
 
-        ChangeType type(tracked == NULL ? ChangeType::ADDED : ChangeType::MODIFIED);
-        storage.writeStagedFile(file, content);
-        repo.getStaging().add(StagedFile(file, type, Hasher::hashBlob(content)));
-    }
+        ChangeType type(
+            tracked == NULL ? ChangeType::ADDED : ChangeType::MODIFIED
+        );
 
+        storage.writeStagedFile(file, content);
+
+        repo.getStaging().add(
+            StagedFile(file, type, Hasher::hashBlob(content))
+        );
+    }
 
     Commit* head = headCommit();
 
     if (head != NULL) {
         MyArrayList<string> keys;
         MyArrayList<TrackedFile> values;
+
         head->getFiles().inorder(keys, values);
 
         for (int i = 0; i < keys.size(); i++) {
             if (!matchesPath(path, keys.get(i)))
                 continue;
+
             if (storage.workingFileExists(keys.get(i)))
                 continue;
+
             found = true;
 
-            repo.getStaging().add(StagedFile(keys.get(i), ChangeType(ChangeType::DELETED),
-                values.get(i).getFileHash()));
+            repo.getStaging().add(
+                StagedFile(
+                    keys.get(i),
+                    ChangeType(ChangeType::DELETED),
+                    values.get(i).getFileHash()
+                )
+            );
         }
     }
 
@@ -141,10 +158,19 @@ void WorkspaceService::remove(const string& path) {
     if (storage.workingFileExists(path))
         storage.deleteWorkingFile(path);
 
-    if (tracked != NULL)
-        repo.getStaging().add(StagedFile(path, ChangeType(ChangeType::DELETED), tracked->getFileHash()));
-    else
+    if (tracked != NULL) {
+        repo.getStaging().add(
+            StagedFile(
+                path,
+                ChangeType(ChangeType::DELETED),
+                tracked->getFileHash()
+            )
+        );
+    }
+    else {
         repo.getStaging().remove(path);
+        storage.deleteStagedFile(path);
+    }
 
     storage.save(repo);
 }
@@ -157,6 +183,7 @@ void WorkspaceService::listFiles(MyArrayList<string>& result) {
     if (head != NULL) {
         MyArrayList<string> keys;
         MyArrayList<TrackedFile> values;
+
         head->getFiles().inorder(keys, values);
 
         for (int i = 0; i < keys.size(); i++) {
@@ -164,19 +191,23 @@ void WorkspaceService::listFiles(MyArrayList<string>& result) {
 
             if (staged != NULL && staged->isDeleted())
                 continue;
+
             result.add(keys.get(i));
         }
     }
 
     MyArrayList<string> stagedKeys;
     MyArrayList<StagedFile> stagedValues;
+
     repo.getStaging().getAll(stagedKeys, stagedValues);
 
     for (int i = 0; i < stagedKeys.size(); i++) {
         if (stagedValues.get(i).isDeleted())
             continue;
+
         if (findInHead(stagedKeys.get(i)) != NULL)
             continue;
+
         result.add(stagedKeys.get(i));
     }
 
@@ -193,6 +224,8 @@ void WorkspaceService::restore(const string& path, bool stagedOnly) {
             throw VcsException("file is not staged: " + path);
 
         repo.getStaging().remove(path);
+        storage.deleteStagedFile(path);
+
         storage.save(repo);
         return;
     }
@@ -202,10 +235,14 @@ void WorkspaceService::restore(const string& path, bool stagedOnly) {
             storage.deleteWorkingFile(path);
         else
             storage.writeWorkingFile(path, storage.readStagedFile(path));
+
         return;
     }
 
-    storage.writeWorkingFile(path, readCommitContent(repo.getCurrentCommitId(), path));
+    storage.writeWorkingFile(
+        path,
+        readCommitContent(repo.getCurrentCommitId(), path)
+    );
 }
 
 void WorkspaceService::status(StatusReport& report) {
@@ -225,7 +262,10 @@ void WorkspaceService::status(StatusReport& report) {
         StagedFile& stagedFile = report.staged.get(i);
 
         if (!stagedFile.isDeleted())
-            refHashes.insert(stagedFile.getRelativePath(), stagedFile.getFileHash());
+            refHashes.insert(
+                stagedFile.getRelativePath(),
+                stagedFile.getFileHash()
+            );
     }
 
     Commit* head = headCommit();
@@ -233,6 +273,7 @@ void WorkspaceService::status(StatusReport& report) {
     if (head != NULL) {
         MyArrayList<string> keys;
         MyArrayList<TrackedFile> values;
+
         head->getFiles().inorder(keys, values);
 
         for (int i = 0; i < keys.size(); i++) {
@@ -240,7 +281,6 @@ void WorkspaceService::status(StatusReport& report) {
                 refHashes.insert(keys.get(i), values.get(i).getFileHash());
         }
     }
-
 
     MyArrayList<string> workingFiles;
     storage.listWorkingFiles(workingFiles);
@@ -251,10 +291,10 @@ void WorkspaceService::status(StatusReport& report) {
 
         if (refHash == NULL)
             report.untracked.add(file);
-        else if (Hasher::isContentChanged(storage.readWorkingFile(file), *refHash))
+        else if (Hasher::isContentChanged(
+            storage.readWorkingFile(file), *refHash))
             report.modified.add(file);
     }
-
 
     MyArrayList<string> refPaths;
     refHashes.getKeys(refPaths);
@@ -281,7 +321,10 @@ void WorkspaceService::checkCleanState() {
         throw VcsException("working area or staging area is not clean");
 }
 
-void WorkspaceService::checkoutFiles(const string& fromCommitId, const string& toCommitId) {
+void WorkspaceService::checkoutFiles(
+    const string& fromCommitId,
+    const string& toCommitId
+) {
     checkRepositoryExists();
 
     Commit* from = NULL;
@@ -301,10 +344,10 @@ void WorkspaceService::checkoutFiles(const string& fromCommitId, const string& t
             throw VcsException("target commit not found: " + toCommitId);
     }
 
-
     if (from != NULL) {
         MyArrayList<string> keys;
         MyArrayList<TrackedFile> values;
+
         from->getFiles().inorder(keys, values);
 
         for (int i = 0; i < keys.size(); i++) {
@@ -313,30 +356,39 @@ void WorkspaceService::checkoutFiles(const string& fromCommitId, const string& t
         }
     }
 
-
     if (to != NULL)
         writeCommitFiles(toCommitId, to);
 }
 
-void WorkspaceService::restoreWorkingTree(const string& commitId) {
-    checkRepositoryExists();
+void WorkspaceService::restoreToHead() {
+    Commit* head = headCommit();
 
-    Commit* target = repo.getCommits().search(commitId);
+    MyArrayList<string> keys;
+    MyArrayList<StagedFile> values;
 
-    if (target == NULL)
-        throw VcsException("commit not found: " + commitId);
+    repo.getStaging().getAll(keys, values);
 
-  
-    MyArrayList<string> workingFiles;
-    storage.listWorkingFiles(workingFiles);
-
-    for (int i = 0; i < workingFiles.size(); i++) {
-        if (target->getFiles().search(workingFiles.get(i)) == NULL)
-            storage.deleteWorkingFile(workingFiles.get(i));
+    for (int i = 0; i < keys.size(); i++) {
+        if (head == NULL || head->getFiles().search(keys.get(i)) == NULL)
+            storage.deleteWorkingFile(keys.get(i));
     }
 
-    writeCommitFiles(commitId, target);
+    MyArrayList<Conflict>& conflicts = repo.getMergeState().getConflicts();
+
+    for (int i = 0; i < conflicts.size(); i++) {
+        const string& path = conflicts.get(i).getFilePath();
+
+        if (head == NULL || head->getFiles().search(path) == NULL)
+            storage.deleteWorkingFile(path);
+    }
+
+    if (head != NULL)
+        writeCommitFiles(repo.getCurrentCommitId(), head);
+
+    repo.getStaging().clear();
+    storage.clearStagedFiles();
 }
+
 void WorkspaceService::stageDeletion(const string& path) {
     TrackedFile* tracked = findInHead(path);
 
@@ -346,14 +398,29 @@ void WorkspaceService::stageDeletion(const string& path) {
     if (storage.workingFileExists(path))
         storage.deleteWorkingFile(path);
 
-    repo.getStaging().add(StagedFile(path, ChangeType(ChangeType::DELETED), tracked->getFileHash()));
+    repo.getStaging().add(
+        StagedFile(
+            path,
+            ChangeType(ChangeType::DELETED),
+            tracked->getFileHash()
+        )
+    );
 }
 
-void WorkspaceService::stageCommitVersion(const string& commitId, const string& path, ChangeType::Type type) {
-    string content = readCommitContent(commitId, path);   
-    TrackedFile* tracked = repo.getCommits().search(commitId)->getFiles().search(path);
+void WorkspaceService::stageCommitVersion(
+    const string& commitId,
+    const string& path,
+    ChangeType::Type type
+) {
+    string content = readCommitContent(commitId, path);
+
+    TrackedFile* tracked =
+        repo.getCommits().search(commitId)->getFiles().search(path);
 
     storage.writeWorkingFile(path, content);
     storage.writeStagedFile(path, content);
-    repo.getStaging().add(StagedFile(path, ChangeType(type), tracked->getFileHash()));
+
+    repo.getStaging().add(
+        StagedFile(path, ChangeType(type), tracked->getFileHash())
+    );
 }

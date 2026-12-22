@@ -4,6 +4,7 @@
 
 #include <string>
 #include "ChangeType.h"
+#include "../dataStructers/MyArrayList.h"
 
 using namespace std;
 
@@ -24,7 +25,7 @@ public:
     bool isAdded() const;
     bool isModified() const;
     bool isDeleted() const;
-    void getAll(MyArrayList<string>& keys, MyArrayList<StagedFile>& values);
+   
 };
 
 #endif

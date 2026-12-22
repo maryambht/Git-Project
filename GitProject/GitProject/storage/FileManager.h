@@ -37,6 +37,8 @@ public:
     void copyCommitToRemote(const string& remotePath, const string& commitId) override;
     void copyCommitFromRemote(const string& remotePath, const string& commitId) override;
     void copyRepository(const string& fromPath, const string& toPath) override;
+
+    void deleteStagedFile(const string& path);
 };
 
 #endif
