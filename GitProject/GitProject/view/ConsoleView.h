@@ -49,7 +49,16 @@ public:
     void showResolveResult(const string& path, bool mergeCompleted);
     void showRevertResult(const string& commitId);
 
-    
+    void showCloneResult(const string& remotePath, const string& localPath);
+    void showPushResult(const string& branchName);
+    void showPullResult(const string& branchName);
+
+
+    void showPullRequestCreated(int id);
+    void showPullRequestList(MyArrayList<PullRequest>& requests);
+    void showPullRequestDetails(PullRequest* request);
+    void showPullRequestMerged(int id, bool alreadyUpToDate);
+    void showPullRequestRejected(int id);
 };
 
 #endif

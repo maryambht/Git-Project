@@ -290,3 +290,53 @@ void ConsoleView::showResolveResult(const string& path, bool mergeCompleted) {
 void ConsoleView::showRevertResult(const string& commitId) {
     cout << "Reverted. New commit: " << commitId.substr(0, 7) << endl;
 }
+
+void ConsoleView::showCloneResult(const string& remotePath, const string& localPath) {
+    cout << "Cloned '" << remotePath << "' into '" << localPath << "'." << endl;
+}
+
+void ConsoleView::showPushResult(const string& branchName) {
+    cout << "Pushed branch '" << branchName << "' to the remote repository." << endl;
+}
+
+void ConsoleView::showPullResult(const string& branchName) {
+    cout << "Pulled branch '" << branchName << "' from the remote repository." << endl;
+}
+
+void ConsoleView::showPullRequestCreated(int id) {
+    cout << "Pull request #" << id << " created." << endl;
+}
+
+void ConsoleView::showPullRequestList(MyArrayList<PullRequest>& requests) {
+    if (requests.isEmpty()) {
+        cout << "No pull requests." << endl;
+        return;
+    }
+
+    for (int i = 0; i < requests.size(); i++) {
+        PullRequest& request = requests.get(i);
+
+        cout << "#" << request.getId() << "  [" << request.getStatus() << "]  "
+            << request.getSourceBranch() << " -> " << request.getTargetBranch()
+            << "  " << request.getTitle() << endl;
+    }
+}
+
+void ConsoleView::showPullRequestDetails(PullRequest* request) {
+    cout << "Pull request #" << request->getId() << endl;
+    cout << "Title:  " << request->getTitle() << endl;
+    cout << "Source: " << request->getSourceBranch() << endl;
+    cout << "Target: " << request->getTargetBranch() << endl;
+    cout << "Status: " << request->getStatus() << endl;
+}
+
+void ConsoleView::showPullRequestMerged(int id, bool alreadyUpToDate) {
+    if (alreadyUpToDate)
+        cout << "Pull request #" << id << " marked as merged (branches were already up to date)." << endl;
+    else
+        cout << "Pull request #" << id << " merged successfully." << endl;
+}
+
+void ConsoleView::showPullRequestRejected(int id) {
+    cout << "Pull request #" << id << " rejected." << endl;
+}

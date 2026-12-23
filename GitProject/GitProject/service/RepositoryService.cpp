@@ -1,6 +1,7 @@
 #include "RepositoryService.h"
+#include "../exception/VcsException.h"
 
-RepositoryService::RepositoryService(Repository& repository,RepositoryStorage& repostorage): repository(repository), repostorage(repostorage) {}
+RepositoryService::RepositoryService(Repository& repository, RepositoryStorage& repostorage) : repository(repository), repostorage(repostorage) {}
 
 bool RepositoryService::init() {
     if (repostorage.repositoryExists())
@@ -32,7 +33,7 @@ bool RepositoryService::registerUser(const string& name, const string& email) {
 
 bool RepositoryService::setRemote(const string& path) {
     if (!repostorage.repositoryExists())
-        return false;
+        throw VcsException("repository does not exist, run: git init");
     if (path.empty())
         return false;
 

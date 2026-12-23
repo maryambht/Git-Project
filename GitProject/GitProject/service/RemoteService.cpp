@@ -160,9 +160,8 @@ void RemoteService::push(const string& branchName) {
 void RemoteService::pull(const string& branchName) {
     workspace.checkRepositoryExists();
 
-    if (!repo.getConfig().isRegistered())
-        throw VcsException("user is not registered, run: git register");
-
+    // pull is fast-forward only and never creates a commit, so it does not
+    // need a registered user (a cloned repository has no user by default).
     if (repo.isMerging())
         throw VcsException("merge in progress, resolve conflicts first");
 
@@ -331,7 +330,7 @@ void RemoteService::clone(const string& remotePath, const string& localPath) {
 
     storage.copyRepository(remotePath, localPath);
 
-    // open the fresh copy as its own repository
+
     FileManager localStorage(localPath);
     Repository localRepo;
 

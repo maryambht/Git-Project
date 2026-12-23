@@ -67,11 +67,19 @@ void CLI::processCommand(const string& input) {
 
         if (handleHistoryCommands(command, commandLine))
             return;
+
         if (handleBranchCommands(command, commandLine))
             return;
 
         if (handleMergeCommands(command, commandLine))
             return;
+
+        if (handleRemoteCommands(command, commandLine))
+            return;
+
+        if (handlePullRequestCommands(command, commandLine))
+            return;
+
         view.showUnknownCommand();
     }
     catch (VcsException& error) {
@@ -129,10 +137,11 @@ void CLI::handleRemote(istringstream& arguments) {
     string path;
     string extraArgument;
 
-    if (!(arguments >> quoted(path)) ||
-        (arguments >> extraArgument)) {
+    if (!(arguments >> quoted(path, '"', '\0')) || (arguments >> extraArgument)) {
+
 
         view.showInvalidArguments();
+
         return;
     }
 
@@ -172,7 +181,7 @@ bool CLI::handleWorkspaceCommands(const string& command, istringstream& argument
 void CLI::handleAdd(istringstream& arguments) {
     string path;
 
-    if (!(arguments >> quoted(path)) || hasExtraArgument(arguments)) {
+    if (!(arguments >> quoted(path, '"', '\0')) || hasExtraArgument(arguments)) {
         view.showInvalidArguments();
         return;
     }
@@ -184,7 +193,7 @@ void CLI::handleAdd(istringstream& arguments) {
 void CLI::handleRemove(istringstream& arguments) {
     string path;
 
-    if (!(arguments >> quoted(path)) || hasExtraArgument(arguments)) {
+    if (!(arguments >> quoted(path, '"', '\0')) || hasExtraArgument(arguments)) {
         view.showInvalidArguments();
         return;
     }
@@ -220,7 +229,7 @@ void CLI::handleRestore(istringstream& arguments) {
     string path;
     bool stagedOnly = false;
 
-    if (!(arguments >> quoted(first))) {
+    if (!(arguments >> quoted(first, '"', '\0'))) {
         view.showInvalidArguments();
         return;
     }
@@ -228,7 +237,7 @@ void CLI::handleRestore(istringstream& arguments) {
     if (first == "--staged") {
         stagedOnly = true;
 
-        if (!(arguments >> quoted(path))) {
+        if (!(arguments >> quoted(path, '"', '\0'))) {
             view.showInvalidArguments();
             return;
         }
@@ -430,7 +439,7 @@ void CLI::handleConflict(istringstream& arguments) {
     string mode;
 
     if (!(arguments >> subCommand) || subCommand != "resolve" ||
-        !(arguments >> quoted(path)) ||
+        !(arguments >> quoted(path, '"', '\0')) ||
         !(arguments >> flag) || flag != "--use" ||
         !(arguments >> mode) || hasExtraArgument(arguments)) {
         view.showInvalidArguments();
@@ -454,4 +463,150 @@ void CLI::handleRevert(istringstream& arguments) {
     string fullId = historyService.resolveCommitId(commitId);
     string newId = mergeService.revert(fullId);
     view.showRevertResult(newId);
+}
+
+bool CLI::handleRemoteCommands(const string& command, istringstream& arguments) {
+    if (command == "clone") {
+        handleClone(arguments);
+    }
+    else if (command == "push") {
+        handlePush(arguments);
+    }
+    else if (command == "pull") {
+        handlePull(arguments);
+    }
+    else {
+        return false;
+    }
+    return true;
+}
+
+void CLI::handleClone(istringstream& arguments) {
+    string remotePath;
+    string localPath;
+
+    if (!(arguments >> quoted(remotePath, '"', '\0') >> quoted(localPath, '"', '\0')) ||hasExtraArgument(arguments)) {
+        view.showInvalidArguments();
+        return;
+    }
+
+    remoteService.clone(remotePath, localPath);
+    view.showCloneResult(remotePath, localPath);
+}
+
+void CLI::handlePush(istringstream& arguments) {
+    string branchName;
+
+    if (!(arguments >> branchName) || hasExtraArgument(arguments)) {
+        view.showInvalidArguments();
+        return;
+    }
+
+    remoteService.push(branchName);
+    view.showPushResult(branchName);
+}
+
+void CLI::handlePull(istringstream& arguments) {
+    string branchName;
+
+    if (!(arguments >> branchName) || hasExtraArgument(arguments)) {
+        view.showInvalidArguments();
+        return;
+    }
+
+    remoteService.pull(branchName);
+    view.showPullResult(branchName);
+}
+
+
+bool CLI::handlePullRequestCommands(const string& command, istringstream& arguments) {
+    if (command != "pull-request")
+        return false;
+
+    string subCommand;
+
+    if (!(arguments >> subCommand)) {
+        view.showInvalidArguments();
+        return true;
+    }
+
+    if (subCommand == "create") {
+        handlePullRequestCreate(arguments);
+    }
+    else if (subCommand == "list") {
+        handlePullRequestList(arguments);
+    }
+    else if (subCommand == "show") {
+        handlePullRequestShow(arguments);
+    }
+    else if (subCommand == "merge") {
+        handlePullRequestMerge(arguments);
+    }
+    else if (subCommand == "reject") {
+        handlePullRequestReject(arguments);
+    }
+    else {
+        view.showInvalidArguments();
+    }
+    return true;
+}
+
+void CLI::handlePullRequestCreate(istringstream& arguments) {
+    string source;
+    string target;
+    string title;
+
+    if (!(arguments >> source >> target >> quoted(title)) || hasExtraArgument(arguments)) {
+        view.showInvalidArguments();
+        return;
+    }
+
+    int id = pullRequestService.create(source, target, title);
+    view.showPullRequestCreated(id);
+}
+
+void CLI::handlePullRequestList(istringstream& arguments) {
+    if (hasExtraArgument(arguments)) {
+        view.showInvalidArguments();
+        return;
+    }
+
+    MyArrayList<PullRequest> requests;
+    pullRequestService.list(requests);
+    view.showPullRequestList(requests);
+}
+
+void CLI::handlePullRequestShow(istringstream& arguments) {
+    int id;
+
+    if (!readNumber(arguments, id) || hasExtraArgument(arguments)) {
+        view.showInvalidArguments();
+        return;
+    }
+
+    view.showPullRequestDetails(pullRequestService.getRequest(id));
+}
+
+void CLI::handlePullRequestMerge(istringstream& arguments) {
+    int id;
+
+    if (!readNumber(arguments, id) || hasExtraArgument(arguments)) {
+        view.showInvalidArguments();
+        return;
+    }
+
+    MergeService::MergeResult result = pullRequestService.merge(id);
+    view.showPullRequestMerged(id, result == MergeService::UP_TO_DATE);
+}
+
+void CLI::handlePullRequestReject(istringstream& arguments) {
+    int id;
+
+    if (!readNumber(arguments, id) || hasExtraArgument(arguments)) {
+        view.showInvalidArguments();
+        return;
+    }
+
+    pullRequestService.reject(id);
+    view.showPullRequestRejected(id);
 }

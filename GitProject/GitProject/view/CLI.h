@@ -53,13 +53,22 @@ private:
     void handleBranch(istringstream& arguments);
     void handleCheckout(istringstream& arguments);
 
-
-
     bool handleMergeCommands(const string& command, istringstream& arguments);
     void handleMerge(istringstream& arguments);
     void handleConflict(istringstream& arguments);
     void handleRevert(istringstream& arguments);
 
+    bool handleRemoteCommands(const string& command, istringstream& arguments);
+    void handleClone(istringstream& arguments);
+    void handlePush(istringstream& arguments);
+    void handlePull(istringstream& arguments);
+
+    bool handlePullRequestCommands(const string& command, istringstream& arguments);
+    void handlePullRequestCreate(istringstream& arguments);
+    void handlePullRequestList(istringstream& arguments);
+    void handlePullRequestShow(istringstream& arguments);
+    void handlePullRequestMerge(istringstream& arguments);
+    void handlePullRequestReject(istringstream& arguments);
 
 public:
     CLI(
