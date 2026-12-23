@@ -18,9 +18,21 @@ private:
 
     bool isValidBranchName(const string& name);
 
+    void generateBranchTree(
+        BranchTree::BranchNode* node,
+        const string& prefix,
+        bool isLast,
+        const string& current,
+        MyArrayList<string>& lines,
+        int& colorIndex
+    );
+
 public:
-    BranchService(Repository& repo, RepositoryStorage& storage,
-        WorkspaceService& workspace);
+    BranchService(
+        Repository& repo,
+        RepositoryStorage& storage,
+        WorkspaceService& workspace
+    );
 
     void createBranch(const string& name);
     void listBranches(MyArrayList<string>& lines);
