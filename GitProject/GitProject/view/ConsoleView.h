@@ -2,9 +2,13 @@
 #define CONSOLE_VIEW_H
 
 #include <string>
+#include "../dataStructers/MyArrayList.h"
+#include "../core/Chunk.h"
 #include "../service/WorkspaceService.h"
 #include "../core/Commit.h"
 #include "../core/PullRequest.h"
+
+
 
 using namespace std;
 
@@ -35,6 +39,12 @@ public:
     void showCommitDetails(Commit* commit);
     void showSearchResults(const string& keyword, MyArrayList<Commit*>& commits);
 
+    void showTouchResult(const string& path, bool created);
+    void showWriteResult(const string& path, bool append);
+    void showFileContent(const string& content);
+    void showMkdirResult(const string& path);
+    void showDeleteResult(const string& path, bool isDirectory);
+    void displayTree(MyArrayList<string>& lines);
 
     void showBranchList(MyArrayList<string>& lines);
     void showBranchCreated(const string& name);
@@ -59,6 +69,8 @@ public:
     void showPullRequestDetails(PullRequest* request);
     void showPullRequestMerged(int id, bool alreadyUpToDate);
     void showPullRequestRejected(int id);
+
+    void showBlocks(const string& path, MyArrayList<Chunk>& chunks);
 };
 
 #endif

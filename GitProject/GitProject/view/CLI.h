@@ -13,6 +13,8 @@
 #include "../service/MergeService.h"
 #include "../service/RemoteService.h"
 #include "../service/PullRequestService.h"
+#include "../service/FileService.h"
+#include "../service/BlockService.h"
 
 using namespace std;
 
@@ -27,11 +29,13 @@ private:
     RemoteService& remoteService;
     PullRequestService& pullRequestService;
     ConsoleView& view;
+    FileService& fileService;
+    BlockService& blockService;
 
     bool hasExtraArgument(istringstream& arguments);
     bool readNumber(istringstream& arguments, int& number);
 
-    bool handleRepositoryCommands( const string& command,istringstream& arguments);
+    bool handleRepositoryCommands(const string& command, istringstream& arguments);
     void handleInit(istringstream& arguments);
     void handleRegister(istringstream& arguments);
     void handleRemote(istringstream& arguments);
@@ -43,6 +47,7 @@ private:
     void handleStatus(istringstream& arguments);
     void handleRestore(istringstream& arguments);
     void handleCommit(istringstream& arguments);
+    void handleBlocks(istringstream& arguments);
 
     bool handleHistoryCommands(const string& command, istringstream& arguments);
     void handleLog(istringstream& arguments);
@@ -70,6 +75,17 @@ private:
     void handlePullRequestMerge(istringstream& arguments);
     void handlePullRequestReject(istringstream& arguments);
 
+    bool isFileCommand(const string& command);
+    void handleFileCommand(const string& command, istringstream& arguments);
+    void handleTouch(istringstream& arguments);
+    void handleWrite(istringstream& arguments);
+    void handleCat(istringstream& arguments);
+    void handleMkdir(istringstream& arguments);
+    void handleCd(istringstream& arguments);
+    void handleLs(istringstream& arguments);
+    void handleRm(istringstream& arguments);
+    void handleTree(istringstream& arguments);
+
 public:
     CLI(
         RepositoryService& repositoryService,
@@ -80,9 +96,12 @@ public:
         MergeService& mergeService,
         RemoteService& remoteService,
         PullRequestService& pullRequestService,
-        ConsoleView& view
+        ConsoleView& view,
+        FileService& fileService,
+        BlockService& blockService
     );
 
+    string getPrompt();
     void processCommand(const string& input);
 };
 

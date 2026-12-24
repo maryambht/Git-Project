@@ -633,7 +633,59 @@ void FileManager::deleteWorkingFile(const string& path) {
     removeEmptyParents(file.parent_path(), root);
 }
 
+void FileManager::listWorkingDirectories(MyArrayList<string>& paths) {
+    fs::path root = resolveRoot(rootPath);
+    error_code ec;
 
+    for (fs::recursive_directory_iterator it(root, ec), end; !ec && it != end; it.increment(ec)) {
+        fs::path relative = it->path().lexically_relative(root);
+
+        if (relative.begin()->string() == META) {
+            if (it->is_directory())
+                it.disable_recursion_pending();
+            continue;
+        }
+
+        if (isDir(it->path()))
+            paths.add(relative.generic_string());
+    }
+
+    paths.sort();
+}
+
+bool FileManager::workingDirectoryExists(const string& path) {
+    return isDir(resolveRoot(rootPath) / safeRelative(path));
+}
+
+void FileManager::createWorkingDirectory(const string& path) {
+    fs::path directory = resolveRoot(rootPath) / safeRelative(path);
+
+    if (isFile(directory))
+        throw VcsException("a file with this name already exists: " + path);
+
+    error_code ec;
+    fs::create_directories(directory, ec);
+    check(ec, "cannot create directory");
+}
+
+void FileManager::deleteWorkingDirectory(const string& path) {
+    fs::path directory = resolveRoot(rootPath) / safeRelative(path);
+
+    if (!isDir(directory))
+        throw VcsException("directory does not exist: " + path);
+
+    error_code ec;
+    fs::remove_all(directory, ec);
+    check(ec, "cannot delete directory");
+}
+
+void FileManager::onlydeleteWorkingFile(const string& path) {
+    fs::path file = resolveRoot(rootPath) / safeRelative(path);
+
+    error_code ec;
+    fs::remove(file, ec);
+    check(ec, "cannot delete file");
+}
 
 void FileManager::writeStagedFile(const string& path, const string& content) {
     writeAll(resolveRoot(rootPath) / META / "staging" / "files" / safeRelative(path), content);
@@ -653,7 +705,6 @@ void FileManager::clearStagedFiles() {
     fs::create_directories(files, ec);
     check(ec, "cannot clear staging area");
 }
-
 
 
 void FileManager::writeCommitFile(const string& commitId, const string& path, const string& content) {

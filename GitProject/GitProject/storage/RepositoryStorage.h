@@ -42,6 +42,13 @@ public:
 
     virtual bool isDirectoryEmptyOrMissing(const string& path) = 0;
     virtual void deleteStagedFile(const string& path) = 0;
+
+    virtual void listWorkingDirectories(MyArrayList<string>& paths) = 0;
+    virtual bool workingDirectoryExists(const string& path) = 0;
+    virtual void createWorkingDirectory(const string& path) = 0;
+    virtual void deleteWorkingDirectory(const string& path) = 0;
+   
+    virtual void onlydeleteWorkingFile(const string& path) = 0;
 };
 
 #endif

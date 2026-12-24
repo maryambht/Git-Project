@@ -2,6 +2,8 @@
 #include <iomanip>
 #include "../exception/VcsException.h"
 
+
+
 CLI::CLI(RepositoryService& repositoryService,
     WorkspaceService& workspaceService,
     CommitService& commitService,
@@ -10,7 +12,9 @@ CLI::CLI(RepositoryService& repositoryService,
     MergeService& mergeService,
     RemoteService& remoteService,
     PullRequestService& pullRequestService,
-    ConsoleView& view)
+    ConsoleView& view,
+    FileService& fileService,
+    BlockService& blockService)
     : repositoryService(repositoryService),
     workspaceService(workspaceService),
     commitService(commitService),
@@ -19,9 +23,8 @@ CLI::CLI(RepositoryService& repositoryService,
     mergeService(mergeService),
     remoteService(remoteService),
     pullRequestService(pullRequestService),
-    view(view) {
+    view(view), fileService(fileService), blockService(blockService) {
 }
-
 bool CLI::hasExtraArgument(istringstream& arguments) {
     string extraArgument;
     return (arguments >> extraArgument) ? true : false;
@@ -52,7 +55,23 @@ void CLI::processCommand(const string& input) {
     string command;
 
     commandLine >> program >> command;
+  
+    if (isFileCommand(program)) {
+        istringstream fileArguments(input);
+        fileArguments >> program;
 
+        try {
+            fileService.validateCurrentDirectory();
+            handleFileCommand(program, fileArguments);
+        }
+        catch (VcsException& error) {
+            view.showError(error.what());
+        }
+        catch (exception& error) {
+            view.showError(error.what());
+        }
+        return;
+    }
     if (program != "git" || command.empty()) {
         view.showUnknownCommand();
         return;
@@ -172,6 +191,10 @@ bool CLI::handleWorkspaceCommands(const string& command, istringstream& argument
     else if (command == "commit") {
         handleCommit(arguments);
     }
+    else if (command == "blocks") {
+        handleBlocks(arguments);
+    }
+
     else {
         return false;
     }
@@ -268,6 +291,21 @@ void CLI::handleCommit(istringstream& arguments) {
     string commitId = commitService.commit(message);
     view.showCommitResult(commitId, message);
 }
+
+void CLI::handleBlocks(istringstream& arguments) {
+    string path;
+
+    if (!(arguments >> quoted(path, '"', '\0')) || hasExtraArgument(arguments)) {
+        view.showInvalidArguments();
+        return;
+    }
+
+    MyArrayList<Chunk> chunks;
+    blockService.analyze(path, chunks);
+    view.showBlocks(path, chunks);
+}
+
+
 
 
 bool CLI::handleHistoryCommands(const string& command, istringstream& arguments) {
@@ -609,4 +647,181 @@ void CLI::handlePullRequestReject(istringstream& arguments) {
 
     pullRequestService.reject(id);
     view.showPullRequestRejected(id);
+}
+string CLI::getPrompt() {
+    fileService.validateCurrentDirectory();
+    return "git:" + fileService.getCurrentDirectory() + "> ";
+}
+
+bool CLI::isFileCommand(const string& command) {
+    return command == "touch" || command == "write" || command == "cat"
+        || command == "mkdir" || command == "cd" || command == "ls"
+        || command == "rm" || command == "tree";
+}
+
+void CLI::handleFileCommand(const string& command, istringstream& arguments) {
+    if (command == "touch")
+        handleTouch(arguments);
+    else if (command == "write")
+        handleWrite(arguments);
+    else if (command == "cat")
+        handleCat(arguments);
+    else if (command == "mkdir")
+        handleMkdir(arguments);
+    else if (command == "cd")
+        handleCd(arguments);
+    else if (command == "ls")
+        handleLs(arguments);
+    else if (command == "rm")
+        handleRm(arguments);
+    else if (command == "tree")
+        handleTree(arguments);
+}
+
+void CLI::handleTouch(istringstream& arguments) {
+    string path;
+
+    if (!(arguments >> quoted(path, '"', '\0')) || hasExtraArgument(arguments)) {
+        view.showInvalidArguments();
+        return;
+    }
+
+    bool created = fileService.touch(path);
+    view.showTouchResult(path, created);
+}
+
+void CLI::handleWrite(istringstream& arguments) {
+    string first;
+    string path;
+    bool append = false;
+
+    if (!(arguments >> quoted(first, '"', '\0'))) {
+        view.showInvalidArguments();
+        return;
+    }
+
+    if (first == "-a") {
+        append = true;
+
+        if (!(arguments >> quoted(path, '"', '\0'))) {
+            view.showInvalidArguments();
+            return;
+        }
+    }
+    else {
+        path = first;
+    }
+
+    // the text is everything between the first and the last quotation mark
+    string rest;
+    getline(arguments, rest);
+
+    size_t begin = rest.find_first_not_of(" \t");
+    size_t end = rest.find_last_not_of(" \t\r");
+
+    if (begin == string::npos || end <= begin ||
+        rest[begin] != '"' || rest[end] != '"') {
+        view.showInvalidArguments();
+        return;
+    }
+
+    string text = rest.substr(begin + 1, end - begin - 1);
+
+    fileService.write(path, text, append);
+    view.showWriteResult(path, append);
+}
+
+void CLI::handleCat(istringstream& arguments) {
+    string path;
+
+    if (!(arguments >> quoted(path, '"', '\0')) || hasExtraArgument(arguments)) {
+        view.showInvalidArguments();
+        return;
+    }
+
+    view.showFileContent(fileService.cat(path));
+}
+
+void CLI::handleMkdir(istringstream& arguments) {
+    string path;
+
+    if (!(arguments >> quoted(path, '"', '\0')) || hasExtraArgument(arguments)) {
+        view.showInvalidArguments();
+        return;
+    }
+
+    fileService.mkdir(path);
+    view.showMkdirResult(path);
+}
+
+void CLI::handleCd(istringstream& arguments) {
+    string path;
+
+    if (!(arguments >> quoted(path, '"', '\0')) || hasExtraArgument(arguments)) {
+        view.showInvalidArguments();
+        return;
+    }
+
+    fileService.cd(path);
+}
+
+void CLI::handleLs(istringstream& arguments) {
+    string path;
+
+    if (!(arguments >> quoted(path, '"', '\0')))
+        path = ".";
+    else if (hasExtraArgument(arguments)) {
+        view.showInvalidArguments();
+        return;
+    }
+
+    MyArrayList<string> lines;
+    fileService.ls(path, lines);
+    view.displayTree(lines);
+}
+
+void CLI::handleRm(istringstream& arguments) {
+    string first;
+    string path;
+    bool recursive = false;
+
+    if (!(arguments >> quoted(first, '"', '\0'))) {
+        view.showInvalidArguments();
+        return;
+    }
+
+    if (first == "-r") {
+        recursive = true;
+
+        if (!(arguments >> quoted(path, '"', '\0'))) {
+            view.showInvalidArguments();
+            return;
+        }
+    }
+    else {
+        path = first;
+    }
+
+    if (hasExtraArgument(arguments)) {
+        view.showInvalidArguments();
+        return;
+    }
+
+    fileService.remove(path, recursive);
+    view.showDeleteResult(path, recursive);
+}
+
+void CLI::handleTree(istringstream& arguments) {
+    string path;
+
+    if (!(arguments >> quoted(path, '"', '\0')))
+        path = ".";
+    else if (hasExtraArgument(arguments)) {
+        view.showInvalidArguments();
+        return;
+    }
+
+    MyArrayList<string> lines;
+    fileService.tree(path, lines);
+    view.displayTree(lines);
 }

@@ -136,8 +136,11 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="algorithms\DiffEngine.cpp" />
+    <ClCompile Include="algorithms\FastCDC.cpp" />
+    <ClCompile Include="algorithms\HashComparator.cpp" />
     <ClCompile Include="algorithms\Hasher.cpp" />
     <ClCompile Include="core\ChangeType.cpp" />
+    <ClCompile Include="core\Chunk.cpp" />
     <ClCompile Include="core\Commit.cpp" />
     <ClCompile Include="core\Config.cpp" />
     <ClCompile Include="core\Conflict.cpp" />
@@ -149,8 +152,11 @@
     <ClCompile Include="core\StagedFile.cpp" />
     <ClCompile Include="core\StagingArea.cpp" />
     <ClCompile Include="main.cpp" />
+    <ClCompile Include="service\BlockService.cpp" />
     <ClCompile Include="service\BranchService.cpp" />
     <ClCompile Include="service\CommitService.cpp" />
+    <ClCompile Include="service\FileService.cpp" />
+    <ClCompile Include="service\GroqClient.cpp" />
     <ClCompile Include="service\HistoryService.cpp" />
     <ClCompile Include="service\MergeService.cpp" />
     <ClCompile Include="service\PullRequestService.cpp" />
@@ -163,8 +169,11 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="algorithms\DiffEngine.h" />
+    <ClInclude Include="algorithms\FastCDC.h" />
+    <ClInclude Include="algorithms\HashComparator.h" />
     <ClInclude Include="algorithms\Hasher.h" />
     <ClInclude Include="core\ChangeType.h" />
+    <ClInclude Include="core\Chunk.h" />
     <ClInclude Include="core\Commit.h" />
     <ClInclude Include="core\Config.h" />
     <ClInclude Include="core\Conflict.h" />
@@ -178,13 +187,17 @@
     <ClInclude Include="dataStructers\AVLTree.h" />
     <ClInclude Include="dataStructers\BranchTree.h" />
     <ClInclude Include="dataStructers\BST.h" />
+    <ClInclude Include="dataStructers\FileTree.h" />
     <ClInclude Include="dataStructers\MyArrayList.h" />
     <ClInclude Include="dataStructers\MyHashMap.h" />
     <ClInclude Include="dataStructers\MyLinkedList.h" />
     <ClInclude Include="dataStructers\MyPriorityQueue.h" />
     <ClInclude Include="exception\VcsException.h" />
+    <ClInclude Include="service\BlockService.h" />
     <ClInclude Include="service\BranchService.h" />
     <ClInclude Include="service\CommitService.h" />
+    <ClInclude Include="service\FileService.h" />
+    <ClInclude Include="service\GroqClient.h" />
     <ClInclude Include="service\HistoryService.h" />
     <ClInclude Include="service\MergeService.h" />
     <ClInclude Include="service\PullRequestService.h" />

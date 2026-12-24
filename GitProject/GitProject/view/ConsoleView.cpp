@@ -55,6 +55,8 @@ void ConsoleView::showRemoveResult(const string& path) {
     cout << "File removed successfully: " << path << endl;
 }
 
+
+
 void ConsoleView::showFileList(MyArrayList<string>& files) {
     if (files.isEmpty()) {
         cout << "No tracked files." << endl;
@@ -340,3 +342,67 @@ void ConsoleView::showPullRequestMerged(int id, bool alreadyUpToDate) {
 void ConsoleView::showPullRequestRejected(int id) {
     cout << "Pull request #" << id << " rejected." << endl;
 }
+
+
+
+
+
+void ConsoleView::showTouchResult(const string& path, bool created) {
+    if (created)
+        cout << "File created: " << path << endl;
+    else
+        cout << "File already exists: " << path << endl;
+}
+
+void ConsoleView::showWriteResult(const string& path, bool append) {
+    if (append)
+        cout << "Text appended to: " << path << endl;
+    else
+        cout << "File written: " << path << endl;
+}
+
+void ConsoleView::showFileContent(const string& content) {
+    cout << content;
+
+    if (!content.empty() && content[content.size() - 1] != '\n')
+        cout << endl;
+}
+
+void ConsoleView::showMkdirResult(const string& path) {
+    cout << "Directory created: " << path << endl;
+}
+
+void ConsoleView::showDeleteResult(const string& path, bool isDirectory) {
+    cout << (isDirectory ? "Directory removed: " : "File removed: ") << path << endl;
+}
+
+void ConsoleView::displayTree(MyArrayList<string>& lines) {
+    for (int i = 0; i < lines.size(); i++)
+        cout << lines.get(i) << endl;
+}
+
+
+void ConsoleView::showBlocks(const string& path, MyArrayList<Chunk>& chunks) {
+    cout << "Blocks of " << path << ":" << endl;
+
+    int changedCount = 0;
+
+    for (int i = 0; i < chunks.size(); i++) {
+        Chunk& chunk = chunks.get(i);
+
+        cout << "  block " << i
+            << "  [" << chunk.getStart() << ", " << chunk.getEnd() << ")"
+            << "  size=" << chunk.getSize()
+            << "  " << chunk.getHash();
+
+        if (chunk.isChanged()) {
+            cout << "  CHANGED";
+            changedCount++;
+        }
+        cout << endl;
+    }
+
+    cout << "Total: " << chunks.size() << " blocks, "
+        << changedCount << " changed" << endl;
+}
+

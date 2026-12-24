@@ -5,6 +5,7 @@
 #include <string>
 #include "../core/TrackedFile.h"
 #include "../dataStructers/MyArrayList.h"
+#include "../core/Chunk.h"
 using namespace std;
 
 class Hasher {
@@ -17,6 +18,8 @@ public:
     static bool isContentChanged(string content, string previousHash);
     static string hashCommit(string parentHash, MyArrayList<TrackedFile>& files,
         string author, long long timestamp, string message);
+
+    static void hashChunks(const string& content, MyArrayList<Chunk>& chunks);
 };
 
 #endif

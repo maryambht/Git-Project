@@ -91,3 +91,11 @@ string Hasher::hashCommit(string parentHash, MyArrayList<TrackedFile>& files,str
 
     return calculateSHA1(objectData);
 }
+
+void Hasher::hashChunks(const string& content, MyArrayList<Chunk>& chunks) {
+    for (int i = 0; i < chunks.size(); i++) {
+        Chunk& chunk = chunks.get(i);
+        chunk.setHash(calculateSHA1(content.substr(chunk.getStart(), chunk.getSize())));
+    }
+}
+

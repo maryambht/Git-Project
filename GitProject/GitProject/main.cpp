@@ -11,12 +11,15 @@
 
 #include "service/RepositoryService.h"
 #include "service/WorkspaceService.h"
+#include "service/FileService.h"
 #include "service/CommitService.h"
 #include "service/HistoryService.h"
 #include "service/BranchService.h"
 #include "service/MergeService.h"
 #include "service/RemoteService.h"
 #include "service/PullRequestService.h"
+#include "service/BlockService.h"
+#include "algorithms/FastCDC.h"
 
 using namespace std;
 
@@ -31,6 +34,8 @@ int main() {
     }
 
     WorkspaceService workspaceService(repository, storage);
+    FileService fileService(storage);
+
     CommitService commitService(repository, storage);
     RepositoryService repositoryService(repository, storage);
     HistoryService historyService(repository);
@@ -61,6 +66,14 @@ int main() {
         mergeService
     );
 
+    FastCDC chunker;
+    BlockService blockService(
+        repository,
+        storage,
+        workspaceService,
+        chunker
+    );
+
     ConsoleView view;
 
     CLI cli(
@@ -72,7 +85,9 @@ int main() {
         mergeService,
         remoteService,
         pullRequestService,
-        view
+        view,
+        fileService,
+        blockService
     );
 
     string input;
@@ -81,9 +96,25 @@ int main() {
     cout << "          Git CLI Tester           " << endl;
     cout << "===================================" << endl;
 
-    cout << "Repository, Workspace, History," << endl;
-    cout << "Branch and Merge commands are available." << endl;
-    cout << "Enter exit to close the program." << endl;
+    cout << "Workspace commands:" << endl;
+    cout << "touch, write, cat, mkdir, cd, ls, rm, tree" << endl;
+
+    cout << "\nRepository commands:" << endl;
+    cout << "init, register, remote, add, commit, status" << endl;
+
+    cout << "\nHistory commands:" << endl;
+    cout << "log, show, search" << endl;
+
+    cout << "\nBranch and Merge commands:" << endl;
+    cout << "branch, checkout, merge, conflict, revert" << endl;
+
+    cout << "\nRemote commands:" << endl;
+    cout << "clone, push, pull" << endl;
+
+    cout << "\nPull Request commands:" << endl;
+    cout << "pull-request create/list/show/merge/reject" << endl;
+
+    cout << "\nEnter exit to close the program." << endl;
 
     while (true) {
 

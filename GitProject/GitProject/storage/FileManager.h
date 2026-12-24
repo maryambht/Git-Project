@@ -40,6 +40,13 @@ public:
 
     void deleteStagedFile(const string& path);
     bool isDirectoryEmptyOrMissing(const string& path) override;
+
+
+    void listWorkingDirectories(MyArrayList<string>& paths) override;
+    bool workingDirectoryExists(const string& path) override;
+    void createWorkingDirectory(const string& path) override;
+    void deleteWorkingDirectory(const string& path) override;
+    void onlydeleteWorkingFile(const string& path) override;
 };
 
 #endif
