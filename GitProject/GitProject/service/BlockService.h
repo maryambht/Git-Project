@@ -5,24 +5,24 @@
 #include "../core/Repository.h"
 #include "../core/Chunk.h"
 #include "../storage/RepositoryStorage.h"
-#include "../algorithms/FastCDC.h"
+#include "../algorithms/IChunker.h"
 #include "WorkspaceService.h"
 using namespace std;
-
 
 class BlockService {
 private:
     Repository& repo;
     RepositoryStorage& storage;
     WorkspaceService& workspace;
-    FastCDC& chunker;
+    IChunker& chunker;
 
     void chunkAndHash(const string& content, MyArrayList<Chunk>& chunks);
 
 public:
     BlockService(Repository& repo, RepositoryStorage& storage,
-        WorkspaceService& workspace, FastCDC& chunker);
+        WorkspaceService& workspace, IChunker& chunker);
 
+  
     void analyze(const string& path, MyArrayList<Chunk>& result);
 };
 

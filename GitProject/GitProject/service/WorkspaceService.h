@@ -26,11 +26,13 @@ private:
     RepositoryStorage& storage;
 
     Commit* headCommit();
-    TrackedFile* findInHead(const string& path);
-    bool matchesPath(const string& target, const string& filePath);
     void writeCommitFiles(const string& commitId, Commit* commit);
 
 public:
+
+    TrackedFile* findInHead(const string& path);
+    bool matchesPath(const string& target, const string& filePath);
+
     WorkspaceService(Repository& repo, RepositoryStorage& storage);
 
     void checkRepositoryExists();

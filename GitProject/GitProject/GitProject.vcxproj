@@ -144,6 +144,8 @@
     <ClCompile Include="core\Commit.cpp" />
     <ClCompile Include="core\Config.cpp" />
     <ClCompile Include="core\Conflict.cpp" />
+    <ClCompile Include="core\FileChange.cpp" />
+    <ClCompile Include="core\LineChange.cpp" />
     <ClCompile Include="core\MergeState.cpp" />
     <ClCompile Include="core\PullRequest.cpp" />
     <ClCompile Include="core\Repository.cpp" />
@@ -172,11 +174,15 @@
     <ClInclude Include="algorithms\FastCDC.h" />
     <ClInclude Include="algorithms\HashComparator.h" />
     <ClInclude Include="algorithms\Hasher.h" />
+    <ClInclude Include="algorithms\IChunker.h" />
+    <ClInclude Include="algorithms\ILineMatcher.h" />
     <ClInclude Include="core\ChangeType.h" />
     <ClInclude Include="core\Chunk.h" />
     <ClInclude Include="core\Commit.h" />
     <ClInclude Include="core\Config.h" />
     <ClInclude Include="core\Conflict.h" />
+    <ClInclude Include="core\FileChange.h" />
+    <ClInclude Include="core\LineChange.h" />
     <ClInclude Include="core\RefTable.h" />
     <ClInclude Include="core\MergeState.h" />
     <ClInclude Include="core\PullRequest.h" />

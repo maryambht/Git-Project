@@ -4,7 +4,7 @@
 #include "../exception/VcsException.h"
 
 BlockService::BlockService(Repository& repo, RepositoryStorage& storage,
-    WorkspaceService& workspace, FastCDC& chunker)
+    WorkspaceService& workspace, IChunker& chunker)
     : repo(repo), storage(storage), workspace(workspace), chunker(chunker) {
 }
 

@@ -1,6 +1,7 @@
 #include "FastCDC.h"
 #include "../exception/VcsException.h"
 
+
 static const unsigned long long* gearTable() {
     static unsigned long long table[256];
     static bool ready = false;
@@ -19,6 +20,7 @@ static const unsigned long long* gearTable() {
     }
     return table;
 }
+
 
 static unsigned long long makeMask(int bits) {
     return ((1ULL << bits) - 1ULL) << (64 - bits);
@@ -40,7 +42,7 @@ FastCDC::FastCDC(size_t minSize, size_t avgSize, size_t maxSize)
     if (bits < 4)
         throw VcsException("FastCDC average size is too small");
 
-  
+
     maskSmall = makeMask(bits + 2);
     maskLarge = makeMask(bits - 2);
 }
@@ -58,7 +60,7 @@ size_t FastCDC::findCutPoint(const unsigned char* data, size_t length) {
 
     const unsigned long long* gear = gearTable();
     unsigned long long fingerprint = 0;
-    size_t i = minSize;  
+    size_t i = minSize;   
 
     for (; i < normal; i++) {
         fingerprint = (fingerprint << 1) + gear[data[i]];
