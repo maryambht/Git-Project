@@ -1,11 +1,11 @@
 #include "BlockService.h"
 #include "../algorithms/Hasher.h"
-#include "../algorithms/HashComparator.h"
 #include "../exception/VcsException.h"
 
 BlockService::BlockService(Repository& repo, RepositoryStorage& storage,
-    WorkspaceService& workspace, IChunker& chunker)
-    : repo(repo), storage(storage), workspace(workspace), chunker(chunker) {
+    WorkspaceService& workspace, IChunker& chunker, IChunkComparator& comparator)
+    : repo(repo), storage(storage), workspace(workspace), chunker(chunker),
+    comparator(comparator) {
 }
 
 void BlockService::chunkAndHash(const string& content, MyArrayList<Chunk>& chunks) {
@@ -13,7 +13,7 @@ void BlockService::chunkAndHash(const string& content, MyArrayList<Chunk>& chunk
     Hasher::hashChunks(content, chunks);
 }
 
-void BlockService::analyze(const string& path, MyArrayList<Chunk>& result) {
+int BlockService::analyze(const string& path, MyArrayList<Chunk>& result) {
     workspace.checkRepositoryExists();
 
     if (path.empty())
@@ -31,15 +31,11 @@ void BlockService::analyze(const string& path, MyArrayList<Chunk>& result) {
     Commit* head = commitId.empty() ? NULL : repo.getCommits().search(commitId);
     TrackedFile* tracked = (head == NULL) ? NULL : head->getFiles().search(path);
 
-    if (tracked == NULL) {
-        HashComparator::markAllNew(currentChunks, result);
-        return;
-    }
-
-    string previous = workspace.readCommitContent(commitId, path);
 
     MyArrayList<Chunk> previousChunks;
-    chunkAndHash(previous, previousChunks);
 
-    HashComparator::compare(previousChunks, currentChunks, result);
+    if (tracked != NULL)
+        chunkAndHash(workspace.readCommitContent(commitId, path), previousChunks);
+
+    return comparator.compare(previousChunks, currentChunks, result);
 }

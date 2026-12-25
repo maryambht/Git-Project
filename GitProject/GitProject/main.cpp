@@ -19,7 +19,11 @@
 #include "service/RemoteService.h"
 #include "service/PullRequestService.h"
 #include "service/BlockService.h"
-#include "algorithms/FastCDC.h"
+#include "service/DiffService.h"
+#include "../GitProject/algorithms/FastCDC.h"
+#include "algorithms/HashComparator.h"
+#include "algorithms/LineMatcher.h"
+#include "../GitProject/algorithms/DiffEngine.h"
 
 using namespace std;
 
@@ -46,11 +50,15 @@ int main() {
         workspaceService
     );
 
+    LineMatcher lineMatcher;
+    DiffEngine diffEngine(lineMatcher);
+
     MergeService mergeService(
         repository,
         storage,
         workspaceService,
-        commitService
+        commitService,
+        diffEngine
     );
 
     RemoteService remoteService(
@@ -67,11 +75,20 @@ int main() {
     );
 
     FastCDC chunker;
+    HashComparator chunkComparator;
     BlockService blockService(
         repository,
         storage,
         workspaceService,
-        chunker
+        chunker,
+        chunkComparator
+    );
+
+    DiffService diffService(
+        repository,
+        storage,
+        workspaceService,
+        diffEngine
     );
 
     ConsoleView view;
@@ -87,7 +104,8 @@ int main() {
         pullRequestService,
         view,
         fileService,
-        blockService
+        blockService,
+        diffService
     );
 
     string input;
@@ -103,7 +121,7 @@ int main() {
     cout << "init, register, remote, add, commit, status" << endl;
 
     cout << "\nHistory commands:" << endl;
-    cout << "log, show, search" << endl;
+    cout << "log, show, search, diff, blocks" << endl;
 
     cout << "\nBranch and Merge commands:" << endl;
     cout << "branch, checkout, merge, conflict, revert" << endl;

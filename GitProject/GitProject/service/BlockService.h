@@ -6,6 +6,7 @@
 #include "../core/Chunk.h"
 #include "../storage/RepositoryStorage.h"
 #include "../algorithms/IChunker.h"
+#include "../algorithms/IChunkComparator.h"
 #include "WorkspaceService.h"
 using namespace std;
 
@@ -15,15 +16,17 @@ private:
     RepositoryStorage& storage;
     WorkspaceService& workspace;
     IChunker& chunker;
+    IChunkComparator& comparator;
 
     void chunkAndHash(const string& content, MyArrayList<Chunk>& chunks);
 
 public:
     BlockService(Repository& repo, RepositoryStorage& storage,
-        WorkspaceService& workspace, IChunker& chunker);
+        WorkspaceService& workspace, IChunker& chunker,
+        IChunkComparator& comparator);
 
-  
-    void analyze(const string& path, MyArrayList<Chunk>& result);
+
+    int analyze(const string& path, MyArrayList<Chunk>& result);
 };
 
 #endif

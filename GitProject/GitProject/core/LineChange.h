@@ -16,13 +16,15 @@ public:
 private:
     Type type;
     string text;
+    bool noNewline;
 
 public:
     LineChange();
-    LineChange(Type type, const string& text);
+    LineChange(Type type, const string& text, bool noNewline = false);
 
     Type getType() const;
     const string& getText() const;
+    bool isMissingNewline() const;
 };
 
 #endif

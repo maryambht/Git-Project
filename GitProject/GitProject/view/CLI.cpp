@@ -14,7 +14,8 @@ CLI::CLI(RepositoryService& repositoryService,
     PullRequestService& pullRequestService,
     ConsoleView& view,
     FileService& fileService,
-    BlockService& blockService)
+    BlockService& blockService,
+    DiffService& diffService)
     : repositoryService(repositoryService),
     workspaceService(workspaceService),
     commitService(commitService),
@@ -23,7 +24,8 @@ CLI::CLI(RepositoryService& repositoryService,
     mergeService(mergeService),
     remoteService(remoteService),
     pullRequestService(pullRequestService),
-    view(view), fileService(fileService), blockService(blockService) {
+    view(view), fileService(fileService), blockService(blockService),
+    diffService(diffService) {
 }
 bool CLI::hasExtraArgument(istringstream& arguments) {
     string extraArgument;
@@ -55,7 +57,7 @@ void CLI::processCommand(const string& input) {
     string command;
 
     commandLine >> program >> command;
-  
+
     if (isFileCommand(program)) {
         istringstream fileArguments(input);
         fileArguments >> program;
@@ -194,6 +196,9 @@ bool CLI::handleWorkspaceCommands(const string& command, istringstream& argument
     else if (command == "blocks") {
         handleBlocks(arguments);
     }
+    else if (command == "diff") {
+        handleDiff(arguments);
+    }
 
     else {
         return false;
@@ -301,8 +306,33 @@ void CLI::handleBlocks(istringstream& arguments) {
     }
 
     MyArrayList<Chunk> chunks;
-    blockService.analyze(path, chunks);
-    view.showBlocks(path, chunks);
+    int removed = blockService.analyze(path, chunks);
+    view.showBlocks(path, chunks, removed);
+}
+
+void CLI::handleDiff(istringstream& arguments) {
+    string argument;
+    string path = ".";
+    bool staged = false;
+    bool hasPath = false;
+
+    while (arguments >> quoted(argument, '"', '\0')) {
+        if (argument == "--staged" && !staged && !hasPath) {
+            staged = true;
+        }
+        else if (!hasPath && argument.compare(0, 2, "--") != 0) {
+            path = argument;
+            hasPath = true;
+        }
+        else {
+            view.showInvalidArguments();
+            return;
+        }
+    }
+
+    MyArrayList<FileChange> changes;
+    diffService.diff(path, staged, changes);
+    view.showDiff(changes);
 }
 
 
@@ -523,7 +553,7 @@ void CLI::handleClone(istringstream& arguments) {
     string remotePath;
     string localPath;
 
-    if (!(arguments >> quoted(remotePath, '"', '\0') >> quoted(localPath, '"', '\0')) ||hasExtraArgument(arguments)) {
+    if (!(arguments >> quoted(remotePath, '"', '\0') >> quoted(localPath, '"', '\0')) || hasExtraArgument(arguments)) {
         view.showInvalidArguments();
         return;
     }

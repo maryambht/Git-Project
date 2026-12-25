@@ -1,17 +1,13 @@
 #ifndef HASH_COMPARATOR_H
 #define HASH_COMPARATOR_H
 
-#include "../core/Chunk.h"
-#include "../dataStructers/MyArrayList.h"
+#include "IChunkComparator.h"
 using namespace std;
 
-
-class HashComparator {
+class HashComparator : public IChunkComparator {
 public:
-
-    static void compare(MyArrayList<Chunk>& previous,MyArrayList<Chunk>& current, MyArrayList<Chunk>& result);
-
-    static void markAllNew(MyArrayList<Chunk>& current, MyArrayList<Chunk>& result);
+    int compare(MyArrayList<Chunk>& previous, MyArrayList<Chunk>& current,
+        MyArrayList<Chunk>& result) override;
 };
 
 #endif

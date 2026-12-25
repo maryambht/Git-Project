@@ -139,6 +139,7 @@
     <ClCompile Include="algorithms\FastCDC.cpp" />
     <ClCompile Include="algorithms\HashComparator.cpp" />
     <ClCompile Include="algorithms\Hasher.cpp" />
+    <ClCompile Include="algorithms\LineMatcher.cpp" />
     <ClCompile Include="core\ChangeType.cpp" />
     <ClCompile Include="core\Chunk.cpp" />
     <ClCompile Include="core\Commit.cpp" />
@@ -157,6 +158,7 @@
     <ClCompile Include="service\BlockService.cpp" />
     <ClCompile Include="service\BranchService.cpp" />
     <ClCompile Include="service\CommitService.cpp" />
+    <ClCompile Include="service\DiffService.cpp" />
     <ClCompile Include="service\FileService.cpp" />
     <ClCompile Include="service\GroqClient.cpp" />
     <ClCompile Include="service\HistoryService.cpp" />
@@ -174,8 +176,10 @@
     <ClInclude Include="algorithms\FastCDC.h" />
     <ClInclude Include="algorithms\HashComparator.h" />
     <ClInclude Include="algorithms\Hasher.h" />
+    <ClInclude Include="algorithms\IChunkComparator.h" />
     <ClInclude Include="algorithms\IChunker.h" />
     <ClInclude Include="algorithms\ILineMatcher.h" />
+    <ClInclude Include="algorithms\LineMatcher.h" />
     <ClInclude Include="core\ChangeType.h" />
     <ClInclude Include="core\Chunk.h" />
     <ClInclude Include="core\Commit.h" />
@@ -202,6 +206,7 @@
     <ClInclude Include="service\BlockService.h" />
     <ClInclude Include="service\BranchService.h" />
     <ClInclude Include="service\CommitService.h" />
+    <ClInclude Include="service\DiffService.h" />
     <ClInclude Include="service\FileService.h" />
     <ClInclude Include="service\GroqClient.h" />
     <ClInclude Include="service\HistoryService.h" />

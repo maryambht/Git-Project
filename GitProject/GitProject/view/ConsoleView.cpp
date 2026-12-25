@@ -382,7 +382,7 @@ void ConsoleView::displayTree(MyArrayList<string>& lines) {
 }
 
 
-void ConsoleView::showBlocks(const string& path, MyArrayList<Chunk>& chunks) {
+void ConsoleView::showBlocks(const string& path, MyArrayList<Chunk>& chunks, int removed) {
     cout << "Blocks of " << path << ":" << endl;
 
     int changedCount = 0;
@@ -404,5 +404,37 @@ void ConsoleView::showBlocks(const string& path, MyArrayList<Chunk>& chunks) {
 
     cout << "Total: " << chunks.size() << " blocks, "
         << changedCount << " changed" << endl;
+
+    if (removed > 0)
+        cout << removed << " block(s) of the last commit are no longer present" << endl;
+}
+
+void ConsoleView::showDiff(MyArrayList<FileChange>& changes) {
+    if (changes.size() == 0) {
+        cout << "No changes" << endl;
+        return;
+    }
+
+    for (int i = 0; i < changes.size(); i++) {
+        FileChange& change = changes.get(i);
+        ChangeType::Type type = change.getChangeType().getType();
+
+        cout << (type == ChangeType::ADDED ? "ADDED"
+            : type == ChangeType::DELETED ? "DELETED" : "MODIFIED")
+            << ": " << change.getPath() << endl;
+
+        MyArrayList<LineChange>& lines = change.getLines();
+
+        for (int j = 0; j < lines.size(); j++) {
+            LineChange& line = lines.get(j);
+
+            cout << (line.getType() == LineChange::ADDED ? '+'
+                : line.getType() == LineChange::REMOVED ? '-' : ' ')
+                << line.getText() << endl;
+
+            if (line.isMissingNewline())
+                cout << "\\ No newline at end of file" << endl;
+        }
+    }
 }
 

@@ -15,6 +15,7 @@
 #include "../service/PullRequestService.h"
 #include "../service/FileService.h"
 #include "../service/BlockService.h"
+#include "../service/DiffService.h"
 
 using namespace std;
 
@@ -31,6 +32,7 @@ private:
     ConsoleView& view;
     FileService& fileService;
     BlockService& blockService;
+    DiffService& diffService;
 
     bool hasExtraArgument(istringstream& arguments);
     bool readNumber(istringstream& arguments, int& number);
@@ -48,6 +50,7 @@ private:
     void handleRestore(istringstream& arguments);
     void handleCommit(istringstream& arguments);
     void handleBlocks(istringstream& arguments);
+    void handleDiff(istringstream& arguments);
 
     bool handleHistoryCommands(const string& command, istringstream& arguments);
     void handleLog(istringstream& arguments);
@@ -98,7 +101,8 @@ public:
         PullRequestService& pullRequestService,
         ConsoleView& view,
         FileService& fileService,
-        BlockService& blockService
+        BlockService& blockService,
+        DiffService& diffService
     );
 
     string getPrompt();

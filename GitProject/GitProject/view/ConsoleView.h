@@ -4,6 +4,7 @@
 #include <string>
 #include "../dataStructers/MyArrayList.h"
 #include "../core/Chunk.h"
+#include "../core/FileChange.h"
 #include "../service/WorkspaceService.h"
 #include "../core/Commit.h"
 #include "../core/PullRequest.h"
@@ -26,7 +27,7 @@ public:
     void showInitResult(bool success);
     void showRegisterResult(bool success);
     void showRemoteResult(bool success);
-    
+
     void showAddResult(const string& path);
     void showRemoveResult(const string& path);
     void showFileList(MyArrayList<string>& files);
@@ -70,7 +71,8 @@ public:
     void showPullRequestMerged(int id, bool alreadyUpToDate);
     void showPullRequestRejected(int id);
 
-    void showBlocks(const string& path, MyArrayList<Chunk>& chunks);
+    void showBlocks(const string& path, MyArrayList<Chunk>& chunks, int removed);
+    void showDiff(MyArrayList<FileChange>& changes);
 };
 
 #endif

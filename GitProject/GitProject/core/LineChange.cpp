@@ -1,9 +1,10 @@
 #include "LineChange.h"
 
-LineChange::LineChange() : type(UNCHANGED), text("") {
+LineChange::LineChange() : type(UNCHANGED), text(""), noNewline(false) {
 }
 
-LineChange::LineChange(Type type, const string& text) : type(type), text(text) {
+LineChange::LineChange(Type type, const string& text, bool noNewline)
+    : type(type), text(text), noNewline(noNewline) {
 }
 
 LineChange::Type LineChange::getType() const {
@@ -12,4 +13,8 @@ LineChange::Type LineChange::getType() const {
 
 const string& LineChange::getText() const {
     return text;
+}
+
+bool LineChange::isMissingNewline() const {
+    return noNewline;
 }

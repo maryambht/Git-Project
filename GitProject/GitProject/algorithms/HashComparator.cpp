@@ -1,7 +1,7 @@
 #include "HashComparator.h"
 #include "../dataStructers/MyHashMap.h"
 
-void HashComparator::compare(MyArrayList<Chunk>& previous,
+int HashComparator::compare(MyArrayList<Chunk>& previous,
     MyArrayList<Chunk>& current,
     MyArrayList<Chunk>& result) {
 
@@ -18,6 +18,7 @@ void HashComparator::compare(MyArrayList<Chunk>& previous,
     }
 
     result.clear();
+    int matched = 0;
 
     for (int i = 0; i < current.size(); i++) {
         Chunk chunk = current.get(i);
@@ -25,6 +26,7 @@ void HashComparator::compare(MyArrayList<Chunk>& previous,
 
         if (count != NULL && *count > 0) {
             (*count)--;
+            matched++;
             chunk.setChanged(false);
         }
         else {
@@ -32,14 +34,6 @@ void HashComparator::compare(MyArrayList<Chunk>& previous,
         }
         result.add(chunk);
     }
-}
 
-void HashComparator::markAllNew(MyArrayList<Chunk>& current, MyArrayList<Chunk>& result) {
-    result.clear();
-
-    for (int i = 0; i < current.size(); i++) {
-        Chunk chunk = current.get(i);
-        chunk.setChanged(true);
-        result.add(chunk);
-    }
+    return previous.size() - matched;
 }

@@ -1,4 +1,3 @@
-
 #ifndef MERGE_SERVICE_H
 #define MERGE_SERVICE_H
 
@@ -6,8 +5,9 @@
 #include "../core/Repository.h"
 #include "../core/MergeState.h"
 #include "../core/ChangeType.h"
-#include "../datastructers/MyArrayList.h"
+#include "../dataStructers/MyArrayList.h"
 #include "../storage/RepositoryStorage.h"
+#include "../algorithms/DiffEngine.h"
 #include "WorkspaceService.h"
 #include "CommitService.h"
 
@@ -26,6 +26,7 @@ private:
     RepositoryStorage& storage;
     WorkspaceService& workspace;
     CommitService& commitService;
+    DiffEngine& diffEngine;
 
     Commit* getCommit(const string& commitId);
     string findCommonAncestor(const string& ourId, const string& theirId);
@@ -46,7 +47,8 @@ public:
         Repository& repo,
         RepositoryStorage& storage,
         WorkspaceService& workspace,
-        CommitService& commitService
+        CommitService& commitService,
+        DiffEngine& diffEngine
     );
 
     MergeResult merge(

@@ -1,15 +1,20 @@
+
 #include "MergeService.h"
-#include "../algorithms/DiffEngine.h"
 #include "../algorithms/Hasher.h"
-#include "../datastructers/MyHashMap.h"
+#include "../dataStructers/MyHashMap.h"
 #include "../exception/VcsException.h"
 
 MergeService::MergeService(
     Repository& repo,
     RepositoryStorage& storage,
     WorkspaceService& workspace,
-    CommitService& commitService
-) : repo(repo), storage(storage), workspace(workspace), commitService(commitService) {
+    CommitService& commitService,
+    DiffEngine& diffEngine
+) : repo(repo),
+storage(storage),
+workspace(workspace),
+commitService(commitService),
+diffEngine(diffEngine) {
 }
 
 Commit* MergeService::getCommit(const string& commitId) {
@@ -21,7 +26,10 @@ Commit* MergeService::getCommit(const string& commitId) {
     return commit;
 }
 
-bool MergeService::isInHistory(const string& commitId, const string& fromId) {
+bool MergeService::isInHistory(
+    const string& commitId,
+    const string& fromId
+) {
     string currentId = fromId;
 
     while (!currentId.empty()) {
@@ -34,7 +42,10 @@ bool MergeService::isInHistory(const string& commitId, const string& fromId) {
     return false;
 }
 
-string MergeService::findCommonAncestor(const string& ourId, const string& theirId) {
+string MergeService::findCommonAncestor(
+    const string& ourId,
+    const string& theirId
+) {
     MyHashMap<string> ourHistory;
 
     string currentId = ourId;
@@ -72,7 +83,8 @@ void MergeService::handleChange(
     if (ourFile != NULL)
         ourHash = ourFile->getFileHash();
 
-    bool deletedInSource = (sourceChange == ChangeType::DELETED);
+    bool deletedInSource =
+        (sourceChange == ChangeType::DELETED);
 
     bool alreadyApplied = false;
 
@@ -100,8 +112,9 @@ void MergeService::handleChange(
     }
 
     if (untouchedByOurs) {
-        if (deletedInSource)
+        if (deletedInSource) {
             workspace.stageDeletion(path);
+        }
         else {
             ChangeType::Type type = ChangeType::MODIFIED;
 
@@ -116,21 +129,63 @@ void MergeService::handleChange(
 
     string oursContent = "";
 
-    if (ourFile != NULL)
-        oursContent = workspace.readCommitContent(ours->getCommitHash(), path);
+    if (ourFile != NULL) {
+        oursContent = workspace.readCommitContent(
+            ours->getCommitHash(),
+            path
+        );
+    }
 
     string theirsContent = "";
 
-    if (!deletedInSource)
-        theirsContent = workspace.readCommitContent(theirId, path);
+    if (!deletedInSource) {
+        theirsContent = workspace.readCommitContent(
+            theirId,
+            path
+        );
+    }
 
-    storage.writeWorkingFile(
-        path,
-        DiffEngine::createConflict(oursContent, theirsContent)
-    );
+    string merged;
+
+    if (ourFile != NULL && !deletedInSource) {
+
+        bool hasConflict = false;
+
+        if (sourceChange == ChangeType::ADDED) {
+            merged = diffEngine.mergeWithoutBase(
+                oursContent, theirsContent, hasConflict);
+        }
+        else {
+            merged = diffEngine.mergeLines(
+                workspace.readCommitContent(state.getMergeBaseCommitId(), path),
+                oursContent, theirsContent, hasConflict);
+        }
+
+        if (!hasConflict) {
+            if (merged != oursContent) {
+                storage.writeWorkingFile(path, merged);
+                storage.writeStagedFile(path, merged);
+                repo.getStaging().add(StagedFile(
+                    path,
+                    ChangeType(ChangeType::MODIFIED),
+                    Hasher::hashBlob(merged)));
+            }
+            return;
+        }
+    }
+    else {
+        // deleted on one side and modified on the other
+        merged = diffEngine.createConflict(oursContent, theirsContent);
+    }
+
+    storage.writeWorkingFile(path, merged);
 
     state.addConflict(
-        Conflict(path, ourHash, deletedInSource ? "" : sourceHash)
+        Conflict(
+            path,
+            ourHash,
+            deletedInSource ? "" : sourceHash
+        )
     );
 }
 
@@ -152,7 +207,9 @@ MergeService::MergeResult MergeService::merge(
         throw VcsException("cannot merge in detached HEAD");
 
     if (repo.isMerging())
-        throw VcsException("merge already in progress, resolve conflicts or run: git merge --abort");
+        throw VcsException(
+            "merge already in progress, resolve conflicts or run: git merge --abort"
+        );
 
     if (!repo.getRefTable().hasBranch(source))
         throw VcsException("branch not found: " + source);
@@ -179,42 +236,79 @@ MergeService::MergeResult MergeService::merge(
     Commit* theirs = getCommit(theirId);
     Commit* base = baseId.empty() ? NULL : getCommit(baseId);
 
-    MergeState state(source, currentBranch, ourId, theirId, baseId);
+    MergeState state(
+        source,
+        currentBranch,
+        ourId,
+        theirId,
+        baseId
+    );
 
     MyArrayList<string> theirPaths;
     MyArrayList<TrackedFile> theirFiles;
+
     theirs->getFiles().inorder(theirPaths, theirFiles);
 
     for (int i = 0; i < theirPaths.size(); i++) {
-        TrackedFile* baseFile = (base == NULL) ? NULL : base->getFiles().search(theirPaths.get(i));
+        TrackedFile* baseFile = (base == NULL)
+            ? NULL
+            : base->getFiles().search(theirPaths.get(i));
 
         if (baseFile == NULL) {
-            handleChange(theirPaths.get(i), ChangeType::ADDED, "",
-                theirFiles.get(i).getFileHash(), ours, theirId, state);
+            handleChange(
+                theirPaths.get(i),
+                ChangeType::ADDED,
+                "",
+                theirFiles.get(i).getFileHash(),
+                ours,
+                theirId,
+                state
+            );
         }
-        else if (baseFile->getFileHash() != theirFiles.get(i).getFileHash()) {
-            handleChange(theirPaths.get(i), ChangeType::MODIFIED, baseFile->getFileHash(),
-                theirFiles.get(i).getFileHash(), ours, theirId, state);
+        else if (
+            baseFile->getFileHash() !=
+            theirFiles.get(i).getFileHash()
+            ) {
+            handleChange(
+                theirPaths.get(i),
+                ChangeType::MODIFIED,
+                baseFile->getFileHash(),
+                theirFiles.get(i).getFileHash(),
+                ours,
+                theirId,
+                state
+            );
         }
     }
 
     if (base != NULL) {
         MyArrayList<string> basePaths;
         MyArrayList<TrackedFile> baseFiles;
+
         base->getFiles().inorder(basePaths, baseFiles);
 
         for (int i = 0; i < basePaths.size(); i++) {
             if (theirs->getFiles().search(basePaths.get(i)) != NULL)
                 continue;
 
-            handleChange(basePaths.get(i), ChangeType::DELETED,
-                baseFiles.get(i).getFileHash(), "", ours, theirId, state);
+            handleChange(
+                basePaths.get(i),
+                ChangeType::DELETED,
+                baseFiles.get(i).getFileHash(),
+                "",
+                ours,
+                theirId,
+                state
+            );
         }
     }
 
     if (!state.isResolved()) {
-        for (int i = 0; i < state.getConflicts().size(); i++)
-            conflictPaths.add(state.getConflicts().get(i).getFilePath());
+        for (int i = 0; i < state.getConflicts().size(); i++) {
+            conflictPaths.add(
+                state.getConflicts().get(i).getFilePath()
+            );
+        }
 
         repo.startMerge(state);
         storage.save(repo);
@@ -244,14 +338,20 @@ void MergeService::abort() {
     storage.save(repo);
 }
 
-bool MergeService::resolve(const string& path, const string& mode) {
+bool MergeService::resolve(
+    const string& path,
+    const string& mode
+) {
     workspace.checkRepositoryExists();
 
     if (!repo.isMerging())
         throw VcsException("no merge in progress");
 
     if (mode != "ours" && mode != "theirs" && mode != "manual")
-        throw VcsException("invalid resolve mode: " + mode + " (use ours, theirs or manual)");
+        throw VcsException(
+            "invalid resolve mode: " + mode +
+            " (use ours, theirs or manual)"
+        );
 
     MergeState& state = repo.getMergeState();
 
@@ -262,17 +362,24 @@ bool MergeService::resolve(const string& path, const string& mode) {
     MyArrayList<Conflict>& conflicts = state.getConflicts();
 
     for (int i = 0; i < conflicts.size(); i++) {
-        if (conflicts.get(i).getFilePath() == path)
+        if (conflicts.get(i).getFilePath() == path) {
             conflict = conflicts.get(i);
+            break;
+        }
     }
 
-    ChangeType::Type type = conflict.isOursExists() ? ChangeType::MODIFIED : ChangeType::ADDED;
+    ChangeType::Type type = conflict.isOursExists()
+        ? ChangeType::MODIFIED
+        : ChangeType::ADDED;
 
     if (mode == "ours") {
         if (conflict.isOursExists()) {
             storage.writeWorkingFile(
                 path,
-                workspace.readCommitContent(repo.getCurrentCommitId(), path)
+                workspace.readCommitContent(
+                    repo.getCurrentCommitId(),
+                    path
+                )
             );
         }
         else {
@@ -281,7 +388,11 @@ bool MergeService::resolve(const string& path, const string& mode) {
     }
     else if (mode == "theirs") {
         if (conflict.isTheirsExists()) {
-            workspace.stageCommitVersion(state.getIncomingCommitId(), path, type);
+            workspace.stageCommitVersion(
+                state.getIncomingCommitId(),
+                path,
+                type
+            );
         }
         else {
             workspace.stageDeletion(path);
@@ -295,13 +406,19 @@ bool MergeService::resolve(const string& path, const string& mode) {
         else {
             string content = storage.readWorkingFile(path);
 
-            if (DiffEngine::existsConflict(content))
-                throw VcsException("conflict markers are still present in: " + path);
+            if (diffEngine.existsConflict(content))
+                throw VcsException(
+                    "conflict markers are still present in: " + path
+                );
 
             storage.writeStagedFile(path, content);
 
             repo.getStaging().add(
-                StagedFile(path, ChangeType(type), Hasher::hashBlob(content))
+                StagedFile(
+                    path,
+                    ChangeType(type),
+                    Hasher::hashBlob(content)
+                )
             );
         }
     }
@@ -313,8 +430,9 @@ bool MergeService::resolve(const string& path, const string& mode) {
         return false;
     }
 
-    string message = "Merge branch '" + state.getIncomingBranch()
-        + "' into '" + state.getCurrentBranch() + "'";
+    string message =
+        "Merge branch '" + state.getIncomingBranch() +
+        "' into '" + state.getCurrentBranch() + "'";
 
     commitService.createStagedCommit(message);
 
@@ -341,12 +459,20 @@ string MergeService::revert(const string& commitId) {
     Commit* target = getCommit(commitId);
     string parentId = target->getParentHash();
 
-    Commit* parent = parentId.empty() ? NULL : getCommit(parentId);
+    Commit* parent = parentId.empty()
+        ? NULL
+        : getCommit(parentId);
+
     Commit* ours = getCommit(repo.getCurrentCommitId());
 
-    MergeState state("", repo.getCurrentBranchName(), ours->getCommitHash(), parentId, commitId);
+    MergeState state(
+        "",
+        repo.getCurrentBranchName(),
+        ours->getCommitHash(),
+        parentId,
+        commitId
+    );
 
-    // the target commit acts as the base and its parent as the incoming side
     MyArrayList<string> parentPaths;
     MyArrayList<TrackedFile> parentFiles;
 
@@ -354,28 +480,58 @@ string MergeService::revert(const string& commitId) {
         parent->getFiles().inorder(parentPaths, parentFiles);
 
     for (int i = 0; i < parentPaths.size(); i++) {
-        TrackedFile* targetFile = target->getFiles().search(parentPaths.get(i));
+        TrackedFile* targetFile =
+            target->getFiles().search(parentPaths.get(i));
 
         if (targetFile == NULL) {
-            handleChange(parentPaths.get(i), ChangeType::ADDED, "",
-                parentFiles.get(i).getFileHash(), ours, parentId, state);
+            handleChange(
+                parentPaths.get(i),
+                ChangeType::ADDED,
+                "",
+                parentFiles.get(i).getFileHash(),
+                ours,
+                parentId,
+                state
+            );
         }
-        else if (targetFile->getFileHash() != parentFiles.get(i).getFileHash()) {
-            handleChange(parentPaths.get(i), ChangeType::MODIFIED, targetFile->getFileHash(),
-                parentFiles.get(i).getFileHash(), ours, parentId, state);
+        else if (
+            targetFile->getFileHash() !=
+            parentFiles.get(i).getFileHash()
+            ) {
+            handleChange(
+                parentPaths.get(i),
+                ChangeType::MODIFIED,
+                targetFile->getFileHash(),
+                parentFiles.get(i).getFileHash(),
+                ours,
+                parentId,
+                state
+            );
         }
     }
 
     MyArrayList<string> targetPaths;
     MyArrayList<TrackedFile> targetFiles;
+
     target->getFiles().inorder(targetPaths, targetFiles);
 
     for (int i = 0; i < targetPaths.size(); i++) {
-        if (parent != NULL && parent->getFiles().search(targetPaths.get(i)) != NULL)
+        if (
+            parent != NULL &&
+            parent->getFiles().search(targetPaths.get(i)) != NULL
+            ) {
             continue;
+        }
 
-        handleChange(targetPaths.get(i), ChangeType::DELETED,
-            targetFiles.get(i).getFileHash(), "", ours, parentId, state);
+        handleChange(
+            targetPaths.get(i),
+            ChangeType::DELETED,
+            targetFiles.get(i).getFileHash(),
+            "",
+            ours,
+            parentId,
+            state
+        );
     }
 
     if (!state.isResolved()) {
@@ -384,17 +540,33 @@ string MergeService::revert(const string& commitId) {
         for (int i = 0; i < state.getConflicts().size(); i++) {
             if (i > 0)
                 paths += ", ";
+
             paths += state.getConflicts().get(i).getFilePath();
         }
 
         workspace.restoreToHead();
+
+        for (int i = 0; i < state.getConflicts().size(); i++) {
+            const string path = state.getConflicts().get(i).getFilePath();
+
+            if (ours->getFiles().search(path) == NULL)
+                storage.deleteWorkingFile(path);
+        }
+
         storage.save(repo);
 
-        throw VcsException("revert would cause conflicts in: " + paths + " (nothing was changed)");
+        throw VcsException(
+            "revert would cause conflicts in: " +
+            paths + " (nothing was changed)"
+        );
     }
 
     if (repo.getStaging().isEmpty())
-        throw VcsException("nothing to revert, the changes of this commit are not present");
+        throw VcsException(
+            "nothing to revert, the changes of this commit are not present"
+        );
 
-    return commitService.createStagedCommit("Revert \"" + target->getMessage() + "\"");
+    return commitService.createStagedCommit(
+        "Revert \"" + target->getMessage() + "\""
+    );
 }
