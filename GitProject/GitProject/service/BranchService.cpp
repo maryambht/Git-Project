@@ -53,6 +53,7 @@ void BranchService::createBranch(const string& name) {
     );
 
     repo.getRefTable().setBranchCommitId(name, tip);
+    repo.sayBranchAdded(name);
 
     storage.save(repo);
 }

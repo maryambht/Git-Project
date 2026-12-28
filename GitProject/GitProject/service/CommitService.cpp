@@ -121,7 +121,8 @@ string CommitService::createStagedCommit(const string& message) {
 
     storeStagedFiles(id, staged);
 
-    repo.registerCommit(newCommit, repo.getCurrentBranchName());
+    repo.addCommit(newCommit, repo.getCurrentBranchName());
+
 
     repo.getStaging().clear();
     storage.clearStagedFiles();

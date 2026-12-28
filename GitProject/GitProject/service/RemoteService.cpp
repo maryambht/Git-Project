@@ -263,6 +263,8 @@ void RemoteService::pull(const string& branchName) {
             remoteRepo.getCommits().search(commitId);
 
         repo.getCommits().insert(commitId, *current);
+        repo.sayCommitAdded(*current);
+
 
         storage.copyCommitFromRemote(path, commitId);
 
@@ -289,6 +291,9 @@ void RemoteService::pull(const string& branchName) {
         branchName,
         remoteTip
     );
+
+
+    repo.sayBranchAdded(branchName);
 
     storage.save(repo);
 

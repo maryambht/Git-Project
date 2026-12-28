@@ -266,5 +266,14 @@
     <ClInclude Include="algorithms\ILineMatcher.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="dataStructers\MyTrie.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="core\IChangeListener.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="service\ISearchService.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
   </ItemGroup>
 </Project>

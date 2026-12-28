@@ -39,6 +39,7 @@ public:
     void showLog(MyArrayList<Commit*>& commits);
     void showCommitDetails(Commit* commit);
     void showSearchResults(const string& keyword, MyArrayList<Commit*>& commits);
+    void showPrefixSearchResults(const string& prefix, MyArrayList<string>& branches, MyArrayList<Commit*>& commits);
 
     void showTouchResult(const string& path, bool created);
     void showWriteResult(const string& path, bool append);

@@ -14,6 +14,8 @@
 #include "../dataStructers/BST.h"
 #include "../dataStructers/BranchTree.h"
 #include "../dataStructers/MyArrayList.h"
+#include "IChangeListener.h"
+
 
 using namespace std;
 
@@ -27,6 +29,8 @@ private:
     Config config;
     MergeState mergeState;
     MyArrayList<PullRequest> pullRequests;
+    MyArrayList<IChangeListener*> changeListeners;
+
 
     string head;
     bool headDetached;
@@ -57,7 +61,12 @@ public:
     void setHeadBranch(string branchName);
     void setHeadDetached(string commitId);
 
-    void registerCommit(Commit commit, string branchName);
+    void addChangeListener(IChangeListener* changeListener);
+    void sayCommitAdded(const Commit& commit);
+    void sayBranchAdded(const string& branchName);
+
+    void addCommit(Commit commit, string branchName);
+
     void createBranch(string branchName);
     void startMerge(MergeState state);
     void endMerge();

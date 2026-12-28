@@ -1,6 +1,8 @@
 
 #include "HistoryService.h"
 #include "../exception/VcsException.h"
+#include "../dataStructers/MyPriorityQueue.h"
+
 
 HistoryService::HistoryService(Repository& repo)
     : repo(repo) {
@@ -110,7 +112,8 @@ string HistoryService::resolveCommitId(const string& idOrPrefix) {
     return found;
 }
 
-void HistoryService::searchCommits(
+void HistoryService::simpleSearch(
+
     const string& keyword,
     MyArrayList<Commit*>& result
 ) {
@@ -143,3 +146,82 @@ void HistoryService::searchCommits(
         result.set(position, all.get(i));
     }
 }
+
+namespace {
+    struct RankedCommit {
+        Commit* commit;
+        RankedCommit(Commit* commit = NULL) : commit(commit) {}
+        bool operator>(const RankedCommit& other) const {
+            if (commit->getTimestamp() != other.commit->getTimestamp())
+                return commit->getTimestamp() > other.commit->getTimestamp();
+            return commit->getCommitHash() > other.commit->getCommitHash();
+        }
+    };
+}
+
+void HistoryService::splitWords(const string& message, MyArrayList<string>& words) {
+    string word = "";
+    for (size_t i = 0; i <= message.size(); i++) {
+        unsigned char c = i < message.size() ? message[i] : ' ';
+        bool isWordChar = (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') ||
+            (c >= '0' && c <= '9') || c == '_' || c >= 128;
+        if (isWordChar) word += (char)c;
+        else if (!word.empty()) { words.add(word); word = ""; }
+    }
+}
+
+void HistoryService::buildIndex() {
+    MyArrayList<Commit*> all;
+    repo.getCommits().getAll(all);
+    for (int i = 0; i < all.size(); i++)
+        onNewCommit(*all.get(i));
+
+    MyArrayList<string> names;
+    repo.getRefTable().getBranchNames(names);
+    for (int i = 0; i < names.size(); i++)
+        onNewBranch(names.get(i));
+}
+
+void HistoryService::onNewCommit(const Commit& commit) {
+    const string& id = commit.getCommitHash();
+    if (indexedCommits.search(id) != NULL) return;
+    indexedCommits.insert(id, true);
+    MyArrayList<string> words;
+    splitWords(commit.getMessage(), words);
+    for (int i = 0; i < words.size(); i++)
+        trieWords.insert(words.get(i), id);
+}
+
+void HistoryService::onNewBranch(const string& branchName) {
+    if (indexedBranches.search(branchName) != NULL) return;
+    indexedBranches.insert(branchName, true);
+    trieBranches.insert(branchName, branchName);
+}
+
+// Fast prefix search with MyTrie only; BST has no prefix operation.
+void HistoryService::prefixSearch(const string& prefix,
+    MyArrayList<string>& branches, MyArrayList<Commit*>& commits) {
+    branches.clear();
+    commits.clear();
+    if (prefix.empty())
+        throw VcsException("prefix must not be empty");
+
+    trieBranches.prefixSearch(prefix, branches);
+    branches.sort();
+
+    MyArrayList<string> ids;
+    trieWords.prefixSearch(prefix, ids);
+
+    MyHashMap<bool> seen;
+    MyPriorityQueue<RankedCommit> queue;
+    for (int i = 0; i < ids.size(); i++) {
+        if (seen.search(ids.get(i)) != NULL) continue;
+        seen.insert(ids.get(i), true);
+        Commit* commit = repo.getCommits().search(ids.get(i));
+        if (commit != NULL) queue.insert(RankedCommit(commit));
+    }
+    while (!queue.isEmpty())
+        commits.add(queue.removeMax().commit);
+}
+
+

@@ -206,6 +206,20 @@ void ConsoleView::showCommitDetails(Commit* commit) {
     for (int i = 0; i < paths.size(); i++)
         cout << "    " << paths.get(i) << endl;
 }
+void ConsoleView::showPrefixSearchResults(const string& prefix, MyArrayList<string>& branches, MyArrayList<Commit*>& commits) {
+    cout << "Branches starting with \"" << prefix << "\":" << endl;
+    if (branches.isEmpty()) cout << "    (none)" << endl;
+    for (int i = 0; i < branches.size(); i++)
+        cout << "    " << branches.get(i) << endl;
+
+    cout << "Commits with a word starting with \"" << prefix << "\":" << endl;
+    if (commits.isEmpty()) cout << "    (none)" << endl;
+    for (int i = 0; i < commits.size(); i++) {
+        Commit* commit = commits.get(i);
+        cout << "    " << commit->getCommitHash().substr(0, 7)
+            << "  " << commit->getMessage() << endl;
+    }
+}
 
 void ConsoleView::showSearchResults(const string& keyword, MyArrayList<Commit*>& commits) {
     if (commits.isEmpty()) {

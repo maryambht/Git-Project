@@ -10,6 +10,8 @@ bool RepositoryService::init() {
     repostorage.createLayout();
     repository.setHeadBranch("main");
     repository.getRefTable().setBranchCommitId("main", "");
+    repository.sayBranchAdded("main");
+
 
     repostorage.save(repository);
     return true;

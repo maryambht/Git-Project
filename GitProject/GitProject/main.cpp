@@ -43,6 +43,8 @@ int main() {
     CommitService commitService(repository, storage);
     RepositoryService repositoryService(repository, storage);
     HistoryService historyService(repository);
+    historyService.buildIndex();
+    repository.addChangeListener(&historyService);
 
     BranchService branchService(
         repository,
@@ -121,7 +123,8 @@ int main() {
     cout << "init, register, remote, add, commit, status" << endl;
 
     cout << "\nHistory commands:" << endl;
-    cout << "log, show, search, diff, blocks" << endl;
+    cout << "log, show, search, search --prefix, diff, blocks" << endl;
+
 
     cout << "\nBranch and Merge commands:" << endl;
     cout << "branch, checkout, merge, conflict, revert" << endl;

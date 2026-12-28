@@ -384,7 +384,30 @@ void CLI::handleShow(istringstream& arguments) {
 void CLI::handleSearch(istringstream& arguments) {
     string keyword;
 
-    if (!(arguments >> quoted(keyword)) || hasExtraArgument(arguments)) {
+    arguments >> ws;
+    bool isQuoted = arguments.peek() == '"';
+
+    if (!(arguments >> quoted(keyword))) {
+        view.showInvalidArguments();
+        return;
+    }
+
+    if (!isQuoted && keyword == "--prefix") {
+        string prefix;
+        if (!(arguments >> quoted(prefix)) || hasExtraArgument(arguments)) {
+            view.showInvalidArguments();
+            return;
+        }
+        workspaceService.checkRepositoryExists();
+        MyArrayList<string> branches;
+        MyArrayList<Commit*> matches;
+        historyService.prefixSearch(prefix, branches, matches);
+        view.showPrefixSearchResults(prefix, branches, matches);
+        return;
+    }
+
+    if (hasExtraArgument(arguments)) {
+
         view.showInvalidArguments();
         return;
     }
@@ -392,7 +415,8 @@ void CLI::handleSearch(istringstream& arguments) {
     workspaceService.checkRepositoryExists();
 
     MyArrayList<Commit*> commits;
-    historyService.searchCommits(keyword, commits);
+    historyService.simpleSearch(keyword, commits);
+
     view.showSearchResults(keyword, commits);
 }
 

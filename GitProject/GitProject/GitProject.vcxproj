@@ -186,6 +186,7 @@
     <ClInclude Include="core\Config.h" />
     <ClInclude Include="core\Conflict.h" />
     <ClInclude Include="core\FileChange.h" />
+    <ClInclude Include="core\IChangeListener.h" />
     <ClInclude Include="core\LineChange.h" />
     <ClInclude Include="core\RefTable.h" />
     <ClInclude Include="core\MergeState.h" />
@@ -198,6 +199,7 @@
     <ClInclude Include="dataStructers\BranchTree.h" />
     <ClInclude Include="dataStructers\BST.h" />
     <ClInclude Include="dataStructers\FileTree.h" />
+    <ClInclude Include="dataStructers\MyTrie.h" />
     <ClInclude Include="dataStructers\MyArrayList.h" />
     <ClInclude Include="dataStructers\MyHashMap.h" />
     <ClInclude Include="dataStructers\MyLinkedList.h" />
@@ -210,6 +212,7 @@
     <ClInclude Include="service\FileService.h" />
     <ClInclude Include="service\GroqClient.h" />
     <ClInclude Include="service\HistoryService.h" />
+    <ClInclude Include="service\ISearchService.h" />
     <ClInclude Include="service\MergeService.h" />
     <ClInclude Include="service\PullRequestService.h" />
     <ClInclude Include="service\RemoteService.h" />

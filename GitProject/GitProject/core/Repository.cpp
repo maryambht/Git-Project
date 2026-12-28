@@ -74,12 +74,33 @@ void Repository::setHeadDetached(string commitId) {
     headDetached = true;
 }
 
-void Repository::registerCommit(Commit commit, string branchName) {
+void Repository::addCommit(Commit commit, string branchName) {
+
     string commitId = commit.getCommitHash();
 
     commits.insert(commitId, commit);
     branchTree.addCommit(branchName, commitId);
     refTable.setBranchCommitId(branchName, commitId);
+
+
+    sayCommitAdded(commit);
+}
+
+void Repository::addChangeListener(IChangeListener* changeListener) {
+    changeListeners.add(changeListener);
+}
+
+void Repository::sayCommitAdded(const Commit& commit) {
+    for (int i = 0; i < changeListeners.size(); i++)
+        changeListeners.get(i)->onNewCommit(commit);
+}
+
+void Repository::sayBranchAdded(const string& branchName) {
+    for (int i = 0; i < changeListeners.size(); i++)
+        changeListeners.get(i)->onNewBranch(branchName);
+
+
+
 }
 
 void Repository::startMerge(MergeState state) {
