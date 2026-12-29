@@ -142,12 +142,19 @@ public:
                     result.add(current->value);
                     current = current->prev;
                 }
+                fork = parent->forkCommitId;
             }
 
-            fork = parent->forkCommitId;
             parent = parent->parent;
         }
     }
+    void rebuildBranchCommits(string branchName, MyArrayList<string>& oldestToNewest) {
+        BranchNode* branch = getBranch(branchName);
+        branch->commits.clear();
+        for (int i = 0; i < oldestToNewest.size(); i++)
+            branch->commits.insert(oldestToNewest.get(i));
+    }
+
 
     void getAllBranches(MyArrayList<BranchNode*>& result) {
         preorder(root, result);

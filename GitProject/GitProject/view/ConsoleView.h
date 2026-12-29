@@ -41,6 +41,10 @@ public:
     void showSearchResults(const string& keyword, MyArrayList<Commit*>& commits);
     void showPrefixSearchResults(const string& prefix, MyArrayList<string>& branches, MyArrayList<Commit*>& commits);
 
+
+    void showResetResult(const string& mode, const string& branchName, const string& targetId);
+    void showUndoResult(const string& branchName, const string& targetId);
+
     void showTouchResult(const string& path, bool created);
     void showWriteResult(const string& path, bool append);
     void showFileContent(const string& content);

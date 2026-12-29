@@ -120,6 +120,8 @@ string CommitService::createStagedCommit(const string& message) {
     for (int i = 0; i < files.size(); i++) { newCommit.getFiles().insert(files.get(i).getRelativePath(), files.get(i)); }
 
     storeStagedFiles(id, staged);
+    repo.recordUndo(repo.getCurrentBranchName(), parentId);
+
 
     repo.addCommit(newCommit, repo.getCurrentBranchName());
 

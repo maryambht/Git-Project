@@ -123,6 +123,9 @@
     <ClCompile Include="service\DiffService.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="service\ResetService.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="dataStructers\AVLTree.h">
@@ -273,6 +276,15 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="service\ISearchService.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="dataStructers\MyStack.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="core\UndoRecord.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="service\ResetService.h">
       <Filter>Header Files</Filter>
     </ClInclude>
   </ItemGroup>

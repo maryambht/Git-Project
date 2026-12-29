@@ -16,6 +16,10 @@
 #include "../dataStructers/MyArrayList.h"
 #include "IChangeListener.h"
 
+#include "UndoRecord.h"
+#include "../dataStructers/MyStack.h"
+
+
 
 using namespace std;
 
@@ -30,6 +34,8 @@ private:
     MergeState mergeState;
     MyArrayList<PullRequest> pullRequests;
     MyArrayList<IChangeListener*> changeListeners;
+    MyStack<UndoRecord> undoStack;
+
 
 
     string head;
@@ -66,6 +72,10 @@ public:
     void sayBranchAdded(const string& branchName);
 
     void addCommit(Commit commit, string branchName);
+
+    MyStack<UndoRecord>& getUndoStack();
+    void recordUndo(const string& branchName, const string& previousCommitId);
+
 
     void createBranch(string branchName);
     void startMerge(MergeState state);

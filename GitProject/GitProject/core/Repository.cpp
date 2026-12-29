@@ -85,6 +85,10 @@ void Repository::addCommit(Commit commit, string branchName) {
 
     sayCommitAdded(commit);
 }
+MyStack<UndoRecord>& Repository::getUndoStack() { return undoStack; }
+void Repository::recordUndo(const string& branchName, const string& previousCommitId) {
+    if (!branchName.empty()) undoStack.push(UndoRecord(branchName, previousCommitId));
+}
 
 void Repository::addChangeListener(IChangeListener* changeListener) {
     changeListeners.add(changeListener);

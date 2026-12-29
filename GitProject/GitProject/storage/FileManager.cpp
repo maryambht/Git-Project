@@ -279,6 +279,13 @@ namespace {
         }
         writeAll(meta / "branches", branches);
 
+        MyArrayList<UndoRecord> undoEntries;
+        repo.getUndoStack().copyAll(undoEntries);
+        string undoText;
+        for (int i = 0; i < undoEntries.size(); i++)
+            undoText += undoEntries.get(i).branch + " " + dash(undoEntries.get(i).commitId) + "\n";
+        writeAll(meta / "UNDO_STACK", undoText);
+
 
         MyArrayList<Commit*> commits;
         repo.getCommits().getAll(commits);
@@ -539,6 +546,18 @@ namespace {
     }
 
 
+    void loadUndoStack(const fs::path& meta, Repository& repo) {
+        string text;
+        repo.getUndoStack().clear();
+        if (!readIfExists(meta / "UNDO_STACK", text)) return;
+        size_t pos = 0; string line;
+        while (nextLine(text, pos, line)) {
+            if (line.empty()) continue;
+            string br = takeField(line);
+            repo.getUndoStack().push(UndoRecord(br, undash(line)));
+        }
+    }
+
     void loadFrom(const fs::path& root, Repository& repo) {
         fs::path meta = root / META;
 
@@ -550,6 +569,8 @@ namespace {
         loadStaging(meta, repo);
         loadMergeState(meta, repo);
         loadPullRequests(meta, repo);
+        loadUndoStack(meta, repo);
+
     }
 
     void copyDirectory(const fs::path& from, const fs::path& to) {

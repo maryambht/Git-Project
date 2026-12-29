@@ -451,4 +451,11 @@ void ConsoleView::showDiff(MyArrayList<FileChange>& changes) {
         }
     }
 }
+void ConsoleView::showResetResult(const string& mode, const string& branchName, const string& targetId) {
+    cout << "HEAD is now at " << targetId.substr(0, 7) << " (" << mode << ")" << (branchName.empty() ? "" : " on branch " + branchName) << endl;
+}
+void ConsoleView::showUndoResult(const string& branchName, const string& targetId) {
+    cout << "Undo done: " << branchName << " is now at " << targetId.substr(0, 7) << endl;
+}
+
 

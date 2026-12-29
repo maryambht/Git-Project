@@ -166,6 +166,7 @@
     <ClCompile Include="service\PullRequestService.cpp" />
     <ClCompile Include="service\RemoteService.cpp" />
     <ClCompile Include="service\RepositoryService.cpp" />
+    <ClCompile Include="service\ResetService.cpp" />
     <ClCompile Include="service\WorkspaceService.cpp" />
     <ClCompile Include="storage\FileManager.cpp" />
     <ClCompile Include="view\CLI.cpp" />
@@ -195,10 +196,12 @@
     <ClInclude Include="core\StagedFile.h" />
     <ClInclude Include="core\StagingArea.h" />
     <ClInclude Include="core\TrackedFile.h" />
+    <ClInclude Include="core\UndoRecord.h" />
     <ClInclude Include="dataStructers\AVLTree.h" />
     <ClInclude Include="dataStructers\BranchTree.h" />
     <ClInclude Include="dataStructers\BST.h" />
     <ClInclude Include="dataStructers\FileTree.h" />
+    <ClInclude Include="dataStructers\MyStack.h" />
     <ClInclude Include="dataStructers\MyTrie.h" />
     <ClInclude Include="dataStructers\MyArrayList.h" />
     <ClInclude Include="dataStructers\MyHashMap.h" />
@@ -217,6 +220,7 @@
     <ClInclude Include="service\PullRequestService.h" />
     <ClInclude Include="service\RemoteService.h" />
     <ClInclude Include="service\RepositoryService.h" />
+    <ClInclude Include="service\ResetService.h" />
     <ClInclude Include="service\WorkspaceService.h" />
     <ClInclude Include="storage\FileManager.h" />
     <ClInclude Include="storage\RepositoryStorage.h" />

@@ -25,6 +25,9 @@
 #include "algorithms/LineMatcher.h"
 #include "../GitProject/algorithms/DiffEngine.h"
 
+#include "service/ResetService.h"
+
+
 using namespace std;
 
 int main() {
@@ -86,6 +89,10 @@ int main() {
         chunkComparator
     );
 
+    ResetService resetService(repository, storage, workspaceService);
+
+
+
     DiffService diffService(
         repository,
         storage,
@@ -107,7 +114,9 @@ int main() {
         view,
         fileService,
         blockService,
-        diffService
+        diffService,
+        resetService
+
     );
 
     string input;
@@ -123,7 +132,8 @@ int main() {
     cout << "init, register, remote, add, commit, status" << endl;
 
     cout << "\nHistory commands:" << endl;
-    cout << "log, show, search, search --prefix, diff, blocks" << endl;
+    cout << "log, show, search, search --prefix, reset, diff, blocks" << endl;
+
 
 
     cout << "\nBranch and Merge commands:" << endl;

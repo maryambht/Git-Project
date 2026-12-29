@@ -286,6 +286,9 @@ void RemoteService::pull(const string& branchName) {
     }
 
 
+    if (remoteTip != oldTip)
+        repo.recordUndo(branchName, oldTip);
+
 
     repo.getRefTable().setBranchCommitId(
         branchName,

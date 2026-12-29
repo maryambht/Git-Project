@@ -1,6 +1,8 @@
 #include "CLI.h"
 #include <iomanip>
 #include "../exception/VcsException.h"
+#include <iostream>
+#include "../service/ResetService.h"
 
 
 
@@ -15,7 +17,9 @@ CLI::CLI(RepositoryService& repositoryService,
     ConsoleView& view,
     FileService& fileService,
     BlockService& blockService,
-    DiffService& diffService)
+    DiffService& diffService,
+    ResetService& resetService)
+
     : repositoryService(repositoryService),
     workspaceService(workspaceService),
     commitService(commitService),
@@ -25,7 +29,8 @@ CLI::CLI(RepositoryService& repositoryService,
     remoteService(remoteService),
     pullRequestService(pullRequestService),
     view(view), fileService(fileService), blockService(blockService),
-    diffService(diffService) {
+    diffService(diffService),
+    resetService(resetService) {
 }
 bool CLI::hasExtraArgument(istringstream& arguments) {
     string extraArgument;
@@ -345,9 +350,14 @@ bool CLI::handleHistoryCommands(const string& command, istringstream& arguments)
     else if (command == "show") {
         handleShow(arguments);
     }
+
     else if (command == "search") {
         handleSearch(arguments);
     }
+    else if (command == "reset") {
+        handleReset(arguments);
+    }
+
     else {
         return false;
     }
@@ -879,3 +889,33 @@ void CLI::handleTree(istringstream& arguments) {
     fileService.tree(path, lines);
     view.displayTree(lines);
 }
+
+void CLI::handleReset(istringstream& arguments) {
+    string first;
+    if (!(arguments >> first)) { view.showInvalidArguments(); return; }
+    if (first == "--undo") {
+        if (hasExtraArgument(arguments)) { view.showInvalidArguments(); return; }
+        cout << "Undo will discard uncommitted changes (--hard). Continue? [y/n] " << flush;
+        string ans; if (!std::getline(cin, ans) || (ans != "y" && ans != "Y")) { cout << "Aborted." << endl; return; }
+        string branch;
+        string restored = resetService.undo(branch);
+        view.showUndoResult(branch, restored);
+        return;
+    }
+    ResetMode mode = RESET_MIXED;
+    string modeName = "--mixed";
+    string target = first;
+    if (first == "--soft" || first == "--mixed" || first == "--hard") {
+        modeName = first;
+        mode = (first == "--soft") ? RESET_SOFT : (first == "--hard") ? RESET_HARD : RESET_MIXED;
+        if (!(arguments >> target)) { view.showInvalidArguments(); return; }
+    }
+    if (hasExtraArgument(arguments)) { view.showInvalidArguments(); return; }
+    if (mode == RESET_HARD) {
+        cout << "Warning: reset --hard will discard uncommitted changes. Continue? [y/n] " << flush;
+        string ans; if (!std::getline(cin, ans) || (ans != "y" && ans != "Y")) { cout << "Aborted." << endl; return; }
+    }
+    string resolved = resetService.reset(mode, target);
+    view.showResetResult(modeName, "", resolved);
+}
+

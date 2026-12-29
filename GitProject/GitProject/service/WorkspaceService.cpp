@@ -254,7 +254,22 @@ void WorkspaceService::status(StatusReport& report) {
     report.merging = repo.isMerging();
 
     MyArrayList<string> stagedKeys;
-    repo.getStaging().getAll(stagedKeys, report.staged);
+    MyArrayList<StagedFile> allStaged;
+    repo.getStaging().getAll(stagedKeys, allStaged);
+
+
+    for (int i = 0; i < allStaged.size(); i++) {
+        TrackedFile* headFile = findInHead(allStaged.get(i).getRelativePath());
+        if (allStaged.get(i).isDeleted()) {
+            if (headFile == NULL) continue;
+        }
+        else if (headFile != NULL &&
+            headFile->getFileHash() == allStaged.get(i).getFileHash()) {
+            continue;
+        }
+        report.staged.add(allStaged.get(i));
+    }
+
 
     MyHashMap<string> refHashes;
 
