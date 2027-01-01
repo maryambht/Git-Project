@@ -17,6 +17,8 @@
 #include "../service/BlockService.h"
 #include "../service/DiffService.h"
 #include "../service/ResetService.h"
+#include "../service/AssistantService.h"
+
 
 
 using namespace std;
@@ -36,7 +38,14 @@ private:
     BlockService& blockService;
     DiffService& diffService;
     ResetService& resetService;
+    AssistantService& assistantService;
+    string lastFailedCommand;
+    string lastFailedError;
 
+
+    void runCommand(const string& input);
+    void handleAutoCommit();
+    void handleExplain(istringstream& arguments);
 
     bool hasExtraArgument(istringstream& arguments);
     bool readNumber(istringstream& arguments, int& number);
@@ -110,7 +119,9 @@ public:
         FileService& fileService,
         BlockService& blockService,
         DiffService& diffService,
-        ResetService& resetService
+        ResetService& resetService,
+        AssistantService& assistantService
+
     );
 
     string getPrompt();

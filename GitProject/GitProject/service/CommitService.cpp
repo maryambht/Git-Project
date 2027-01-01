@@ -58,8 +58,16 @@ void CommitService::storeStagedFiles(const string& commitId,MyArrayList<StagedFi
         storage.writeCommitFile(commitId, path, content);
     }
 }
-
+void CommitService::checkCanCommit() {
+    if (!storage.repositoryExists()) throw VcsException("repository does not exist");
+    if (!repo.getConfig().isRegistered()) throw VcsException("user is not registered, run: git register");
+    if (repo.isHeadDetached()) throw VcsException("cannot commit in detached HEAD");
+    if (repo.isMerging()) throw VcsException("merge in progress, resolve conflicts first");
+    if (repo.getStaging().isEmpty()) throw VcsException("nothing to commit");
+}
 string CommitService::commit(const string& message) {
+
+
     if (!storage.repositoryExists())
         throw VcsException("repository does not exist");
 
@@ -77,6 +85,8 @@ string CommitService::commit(const string& message) {
 
     if (repo.getStaging().isEmpty())
         throw VcsException("nothing to commit");
+
+
 
     return createStagedCommit(message);
 }
@@ -123,7 +133,10 @@ string CommitService::createStagedCommit(const string& message) {
     repo.recordUndo(repo.getCurrentBranchName(), parentId);
 
 
+
+
     repo.addCommit(newCommit, repo.getCurrentBranchName());
+
 
 
     repo.getStaging().clear();

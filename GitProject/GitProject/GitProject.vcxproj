@@ -155,6 +155,7 @@
     <ClCompile Include="core\StagedFile.cpp" />
     <ClCompile Include="core\StagingArea.cpp" />
     <ClCompile Include="main.cpp" />
+    <ClCompile Include="service\AssistantService.cpp" />
     <ClCompile Include="service\BlockService.cpp" />
     <ClCompile Include="service\BranchService.cpp" />
     <ClCompile Include="service\CommitService.cpp" />
@@ -167,6 +168,7 @@
     <ClCompile Include="service\RemoteService.cpp" />
     <ClCompile Include="service\RepositoryService.cpp" />
     <ClCompile Include="service\ResetService.cpp" />
+    <ClCompile Include="service\HttpClient.cpp" />
     <ClCompile Include="service\WorkspaceService.cpp" />
     <ClCompile Include="storage\FileManager.cpp" />
     <ClCompile Include="view\CLI.cpp" />
@@ -181,6 +183,7 @@
     <ClInclude Include="algorithms\IChunker.h" />
     <ClInclude Include="algorithms\ILineMatcher.h" />
     <ClInclude Include="algorithms\LineMatcher.h" />
+    <ClInclude Include="C:\Users\admin\Desktop\json.hpp" />
     <ClInclude Include="core\ChangeType.h" />
     <ClInclude Include="core\Chunk.h" />
     <ClInclude Include="core\Commit.h" />
@@ -208,6 +211,7 @@
     <ClInclude Include="dataStructers\MyLinkedList.h" />
     <ClInclude Include="dataStructers\MyPriorityQueue.h" />
     <ClInclude Include="exception\VcsException.h" />
+    <ClInclude Include="service\AssistantService.h" />
     <ClInclude Include="service\BlockService.h" />
     <ClInclude Include="service\BranchService.h" />
     <ClInclude Include="service\CommitService.h" />
@@ -215,6 +219,7 @@
     <ClInclude Include="service\FileService.h" />
     <ClInclude Include="service\GroqClient.h" />
     <ClInclude Include="service\HistoryService.h" />
+    <ClInclude Include="service\HttpClient.h" />
     <ClInclude Include="service\ISearchService.h" />
     <ClInclude Include="service\MergeService.h" />
     <ClInclude Include="service\PullRequestService.h" />
@@ -226,6 +231,9 @@
     <ClInclude Include="storage\RepositoryStorage.h" />
     <ClInclude Include="view\CLI.h" />
     <ClInclude Include="view\ConsoleView.h" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="C:\Users\admin\Downloads\GitProject_with_Groq (4).zip" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

@@ -16,8 +16,15 @@ using namespace std;
 class ConsoleView {
 private:
     string formatTimestamp(long long milliseconds);
+    string lastError;   
+
+
 
 public:
+
+    void clearError();
+    const string& getError() const;
+    void showMessage(const string& text);
 
     void showUnknownCommand();
     void showInvalidArguments();

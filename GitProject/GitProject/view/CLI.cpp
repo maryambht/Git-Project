@@ -18,7 +18,8 @@ CLI::CLI(RepositoryService& repositoryService,
     FileService& fileService,
     BlockService& blockService,
     DiffService& diffService,
-    ResetService& resetService)
+    ResetService& resetService,
+    AssistantService& assistantService)
 
     : repositoryService(repositoryService),
     workspaceService(workspaceService),
@@ -30,7 +31,9 @@ CLI::CLI(RepositoryService& repositoryService,
     pullRequestService(pullRequestService),
     view(view), fileService(fileService), blockService(blockService),
     diffService(diffService),
-    resetService(resetService) {
+    resetService(resetService),
+    assistantService(assistantService) {
+
 }
 bool CLI::hasExtraArgument(istringstream& arguments) {
     string extraArgument;
@@ -56,6 +59,15 @@ bool CLI::readNumber(istringstream& arguments, int& number) {
 }
 
 void CLI::processCommand(const string& input) {
+    view.clearError();
+    runCommand(input);
+    istringstream words(input); string program, command; words >> program >> command;
+    if (!view.getError().empty() && !(program == "git" && command == "explain")) {
+        lastFailedCommand = input; lastFailedError = view.getError();
+    }
+}
+void CLI::runCommand(const string& input) {
+
     istringstream commandLine(input);
 
     string program;
@@ -198,6 +210,8 @@ bool CLI::handleWorkspaceCommands(const string& command, istringstream& argument
     else if (command == "commit") {
         handleCommit(arguments);
     }
+    else if (command == "explain") { handleExplain(arguments); }
+
     else if (command == "blocks") {
         handleBlocks(arguments);
     }
@@ -287,13 +301,40 @@ void CLI::handleRestore(istringstream& arguments) {
     workspaceService.restore(path, stagedOnly);
     view.showRestoreResult(path, stagedOnly);
 }
+void CLI::handleAutoCommit() {
+    commitService.checkCanCommit();
+    string message;
+    try { view.showMessage("Requesting commit suggestion from Groq..."); message = assistantService.generateCommitMessage(); }
+    catch (exception& e) { view.showError(e.what()); view.showMessage("Fallback: git commit -m \"<message>\""); return; }
+    view.showMessage("Suggested message: " + message);
+    string answer;
+    while (answer != "y" && answer != "e" && answer != "n") {
+        view.showMessage("[y] commit, [e] edit, [n] cancel:");
+        if (!getline(cin, answer)) { answer = "n"; }
+    }
+    if (answer == "n") { view.showMessage("Commit cancelled."); return; }
+    if (answer == "e") { view.showMessage("New message:"); if (!getline(cin, message)) return; }
+    string id = commitService.commit(message); view.showCommitResult(id, message);
+}
+void CLI::handleExplain(istringstream& arguments) {
+    if (hasExtraArgument(arguments)) { view.showInvalidArguments(); return; }
+    if (lastFailedCommand.empty()) { view.showMessage("No command has failed since the program started."); return; }
+    view.showMessage(assistantService.prepareErrorExplanation(lastFailedCommand, lastFailedError));
+}
+
 
 void CLI::handleCommit(istringstream& arguments) {
     string flag;
     string message;
 
-    if (!(arguments >> flag) || flag != "-m" ||
-        !(arguments >> quoted(message)) || hasExtraArgument(arguments)) {
+    if (!(arguments >> flag)) {
+        view.showInvalidArguments();
+        return;
+    }
+
+
+    if (flag == "--auto" && !hasExtraArgument(arguments)) { handleAutoCommit(); return; }
+    if (flag != "-m" || !(arguments >> quoted(message)) || hasExtraArgument(arguments)) {
         view.showInvalidArguments();
         return;
     }

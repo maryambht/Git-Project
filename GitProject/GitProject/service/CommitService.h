@@ -25,6 +25,9 @@ private:
 public:
     CommitService(Repository& repo, RepositoryStorage& storage);
 
+    void checkCanCommit();
+
+
     string commit(const string& message);
     string createStagedCommit(const string& message);
 };

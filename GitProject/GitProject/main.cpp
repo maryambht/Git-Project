@@ -27,10 +27,16 @@
 
 #include "service/ResetService.h"
 
+#include "service/AssistantService.h"
+#include "service/GroqClient.h"
+#include "service/HttpClient.h"
+
+
 
 using namespace std;
 
 int main() {
+    HttpClient::useUtf8Console();
 
     Repository repository;
 
@@ -91,6 +97,9 @@ int main() {
 
     ResetService resetService(repository, storage, workspaceService);
 
+    HttpClient httpClient;
+    GroqClient chatClient(httpClient);
+    AssistantService assistantService(repository, storage, commitService, chatClient);
 
 
     DiffService diffService(
@@ -115,7 +124,9 @@ int main() {
         fileService,
         blockService,
         diffService,
-        resetService
+        resetService,
+        assistantService
+
 
     );
 
@@ -129,7 +140,8 @@ int main() {
     cout << "touch, write, cat, mkdir, cd, ls, rm, tree" << endl;
 
     cout << "\nRepository commands:" << endl;
-    cout << "init, register, remote, add, commit, status" << endl;
+    cout << "init, register, remote, add, commit [-m | --auto], status, explain" << endl;
+
 
     cout << "\nHistory commands:" << endl;
     cout << "log, show, search, search --prefix, reset, diff, blocks" << endl;

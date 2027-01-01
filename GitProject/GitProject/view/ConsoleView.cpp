@@ -16,6 +16,8 @@ void ConsoleView::showInitResult(bool success) {
 }
 
 void ConsoleView::showUnknownCommand() {
+    lastError = "Unknown command.";
+
     cout << "Unknown command." << endl;
 }
 
@@ -38,10 +40,14 @@ void ConsoleView::showRegisterResult(bool success) {
 }
 
 void ConsoleView::showInvalidArguments() {
+    lastError = "Invalid arguments.";
+
     cout << "Invalid arguments." << endl;
 }
 
 void ConsoleView::showError(const string& message) {
+    lastError = message;
+
     cout << "Error: " << message << endl;
 }
 
@@ -457,5 +463,9 @@ void ConsoleView::showResetResult(const string& mode, const string& branchName, 
 void ConsoleView::showUndoResult(const string& branchName, const string& targetId) {
     cout << "Undo done: " << branchName << " is now at " << targetId.substr(0, 7) << endl;
 }
+void ConsoleView::clearError() { lastError.clear(); }
+const string& ConsoleView::getError() const { return lastError; }
+void ConsoleView::showMessage(const string& text) { cout << text << endl; }
+
 
 

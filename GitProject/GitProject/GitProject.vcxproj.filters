@@ -126,6 +126,12 @@
     <ClCompile Include="service\ResetService.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="service\AssistantService.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="service\HttpClient.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="dataStructers\AVLTree.h">
@@ -287,5 +293,17 @@
     <ClInclude Include="service\ResetService.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="service\HttpClient.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="service\AssistantService.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="C:\Users\admin\Desktop\json.hpp">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="C:\Users\admin\Downloads\GitProject_with_Groq (4).zip" />
   </ItemGroup>
 </Project>
