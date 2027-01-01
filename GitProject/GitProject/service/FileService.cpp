@@ -56,8 +56,10 @@ string FileService::decodeEscapes(const string& text) {
     string result;
 
     for (int i = 0; i < (int)text.size(); i++) {
-        if (text[i] == '\\' && i + 1 < (int)text.size() && text[i + 1] == 'n') {
-            result += '\n';
+        if (text[i] == '\\' && i + 1 < (int)text.size() &&
+            (text[i + 1] == 'n' || text[i + 1] == '\\')) {
+            result += (text[i + 1] == 'n') ? '\n' : '\\';
+
             i++;
         }
         else {

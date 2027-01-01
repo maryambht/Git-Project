@@ -233,7 +233,8 @@ void CLI::handleAdd(istringstream& arguments) {
         return;
     }
 
-    workspaceService.add(path);
+    workspaceService.add(fileService.resolveForGit(path));
+
     view.showAddResult(path);
 }
 
@@ -245,7 +246,8 @@ void CLI::handleRemove(istringstream& arguments) {
         return;
     }
 
-    workspaceService.remove(path);
+    workspaceService.remove(fileService.resolveForGit(path));
+
     view.showRemoveResult(path);
 }
 
@@ -298,7 +300,8 @@ void CLI::handleRestore(istringstream& arguments) {
         return;
     }
 
-    workspaceService.restore(path, stagedOnly);
+    workspaceService.restore(fileService.resolveForGit(path), stagedOnly);
+
     view.showRestoreResult(path, stagedOnly);
 }
 void CLI::handleAutoCommit() {
@@ -352,7 +355,8 @@ void CLI::handleBlocks(istringstream& arguments) {
     }
 
     MyArrayList<Chunk> chunks;
-    int removed = blockService.analyze(path, chunks);
+    int removed = blockService.analyze(fileService.resolveForGit(path), chunks);
+
     view.showBlocks(path, chunks, removed);
 }
 
@@ -377,6 +381,11 @@ void CLI::handleDiff(istringstream& arguments) {
     }
 
     MyArrayList<FileChange> changes;
+
+    if (hasPath)
+        path = fileService.resolveForGit(path);
+
+
     diffService.diff(path, staged, changes);
     view.showDiff(changes);
 }
@@ -589,7 +598,8 @@ void CLI::handleConflict(istringstream& arguments) {
         return;
     }
 
-    bool mergeCompleted = mergeService.resolve(path, mode);
+    bool mergeCompleted = mergeService.resolve(fileService.resolveForGit(path), mode);
+
     view.showResolveResult(path, mergeCompleted);
 }
 
@@ -882,7 +892,11 @@ void CLI::handleLs(istringstream& arguments) {
 
     MyArrayList<string> lines;
     fileService.ls(path, lines);
-    view.displayTree(lines);
+
+    if (lines.size() == 0)
+        view.showMessage("Directory is empty.");
+    else
+        view.displayTree(lines);
 }
 
 void CLI::handleRm(istringstream& arguments) {
@@ -930,7 +944,6 @@ void CLI::handleTree(istringstream& arguments) {
     fileService.tree(path, lines);
     view.displayTree(lines);
 }
-
 void CLI::handleReset(istringstream& arguments) {
     string first;
     if (!(arguments >> first)) { view.showInvalidArguments(); return; }

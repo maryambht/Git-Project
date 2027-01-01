@@ -429,6 +429,14 @@ void ConsoleView::showBlocks(const string& path, MyArrayList<Chunk>& chunks, int
         cout << removed << " block(s) of the last commit are no longer present" << endl;
 }
 
+static string withoutBom(const string& text) {
+    if (text.compare(0, 3, "\xEF\xBB\xBF") == 0)
+        return text.substr(3);
+
+    return text;
+}
+
+
 void ConsoleView::showDiff(MyArrayList<FileChange>& changes) {
     if (changes.size() == 0) {
         cout << "No changes" << endl;
@@ -450,7 +458,8 @@ void ConsoleView::showDiff(MyArrayList<FileChange>& changes) {
 
             cout << (line.getType() == LineChange::ADDED ? '+'
                 : line.getType() == LineChange::REMOVED ? '-' : ' ')
-                << line.getText() << endl;
+                << withoutBom(line.getText()) << endl;
+
 
             if (line.isMissingNewline())
                 cout << "\\ No newline at end of file" << endl;
